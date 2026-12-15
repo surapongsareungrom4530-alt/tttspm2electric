@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจดข้อมูลพลังงานไฟฟ้า ประจำวัน - TORAY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #f4f7fb;
+            color: #0f172a;
+        }
+        /* Custom clean blue scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eef3f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bfd3ec;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8cb2e0;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .toray-blue-bg {
+            background-color: #004098;
+        }
+        .toray-blue-text {
+            color: #004098;
+        }
+        .toray-blue-border {
+            border-color: #004098;
+        }
+        .soft-card {
+            background: #ffffff;
+            border: 1px solid #e2ebf5;
+            box-shadow: 0 4px 20px -2px rgba(0, 64, 152, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar (Clean White & Toray Blue Accent) -->
+    <header class="bg-white border-b border-blue-100 sticky top-0 z-30 shadow-[0_2px_12px_-2px_rgba(0,64,152,0.06)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Left: TORAY Logo & App Title -->
+            <div class="flex items-center gap-3.5">
+                <!-- TORAY Corporate Logo SVG -->
+                <div class="bg-[#004098] px-3.5 py-2 rounded-xl shadow-sm flex items-center justify-center shrink-0">
+                    <svg width="86" height="22" viewBox="0 0 120 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TORAY Logo">
+                        <text x="50%" y="23" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" letter-spacing="2.5">'TORAY'</text>
+                    </svg>
+                </div>
+                <div class="h-7 w-[1px] bg-blue-100 hidden sm:block"></div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-[#004098] leading-tight tracking-tight">ระบบจดข้อมูลพลังงานไฟฟ้า ประจำวัน</h1>
+                    <p class="text-xs text-slate-500">Daily Electrical Energy Recording System (80 Points)</p>
+                </div>
+            </div>
+
+            <!-- Right: User Badge, Progress & Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Logged in User Badge (Visible on all screen sizes) -->
+                <div id="headerUserBadge" class="hidden items-center gap-2 bg-blue-50/90 text-[#004098] px-3 py-1.5 rounded-xl border border-blue-200/80 text-xs font-bold shadow-2xs">
+                    <i class="fa-solid fa-circle-user text-blue-600 text-sm"></i>
+                    <span id="headerUserName" class="max-w-[160px] sm:max-w-[240px] truncate">-</span>
+                    <button onclick="logoutUser()" class="ml-1 text-slate-400 hover:text-red-600 transition-colors" title="ออกจากระบบ / เปลี่ยนพนักงาน">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+
+                <!-- Progress Pill -->
+                <div class="bg-blue-50/60 px-3 py-1.5 rounded-xl border border-blue-100 flex items-center gap-2.5">
+                    <div class="text-xs">
+                        <span class="text-slate-500">ความคืบหน้า:</span>
+                        <span id="progressText" class="font-bold text-[#004098] ml-1">0 / 80</span>
+                    </div>
+                    <div class="w-16 sm:w-20 bg-blue-100 rounded-full h-1.5 overflow-hidden">
+                        <div id="progressBar" class="bg-[#004098] h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Settings Button (Admin Only: 9921) -->
+                <button id="headerSettingsBtn" onclick="openSettingsModal()" class="hidden bg-white hover:bg-blue-50 text-[#004098] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-blue-200 transition-all items-center gap-1.5 shadow-2xs" title="ตั้งค่าจุดมิเตอร์ CT และรายชื่อพนักงาน (เฉพาะ Admin 9921)">
+                    <i class="fa-solid fa-sliders text-blue-600"></i>
+                    <span class="hidden sm:inline">ตั้งค่า (Admin)</span>
+                </button>
+
+                <!-- History Button -->
+                <button onclick="openHistoryModal()" class="bg-[#004098] hover:bg-[#003175] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span class="hidden sm:inline">ประวัติ</span>
+                    <span id="logCountBadge" class="bg-white text-[#004098] text-[11px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left Sidebar: 80 Meters List & Search (5 cols on desktop) -->
+        <section class="lg:col-span-5 soft-card rounded-2xl flex flex-col h-[calc(100vh-115px)] min-h-[500px] overflow-hidden">
+            <!-- Search & Filter Header -->
+            <div class="p-4 border-b border-blue-50 bg-gradient-to-b from-blue-50/40 to-white space-y-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="filterMeters()" placeholder="ค้นหารหัสจุด (เช่น M-01) หรือชื่อตู้..." 
+                        class="w-full pl-9 pr-4 py-2.5 bg-white border border-blue-200/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#004098]/20 focus:border-[#004098] transition-all placeholder:text-slate-400">
+                </div>
+                
+                <!-- Filter Tabs -->
+                <div class="flex gap-1.5 bg-blue-50/70 p-1 rounded-xl border border-blue-100/80 text-xs font-semibold">
+                    <button onclick="setFilter('all')" id="tab-all" class="flex-1 py-1.5 rounded-lg bg-[#004098] text-white shadow-xs transition-all">ทั้งหมด (80)</button>
+                    <button onclick="setFilter('pending')" id="tab-pending" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:text-[#004098] transition-all">ยังไม่จด (80)</button>
+                    <button onclick="setFilter('done')" id="tab-done" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:text-[#004098] transition-all">จดแล้ว (0)</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Meter List -->
+            <div id="meterListContainer" class="flex-1 overflow-y-auto divide-y divide-blue-50/80 p-2 space-y-1">
+                <!-- Items rendered via JS -->
+            </div>
+        </section>
+
+        <!-- Right Panel: Active Meter Input & Calculation Form (7 cols on desktop) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Active Meter Card -->
+            <div class="soft-card rounded-2xl overflow-hidden">
+                <!-- Card Header (Clean Blue Gradient) -->
+                <div class="bg-gradient-to-r from-[#004098] via-[#0052c2] to-[#0066eb] px-5 sm:px-6 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeMeterId" class="bg-white text-[#004098] text-xs font-extrabold px-2.5 py-0.5 rounded-md tracking-wide shadow-2xs">M-01</span>
+                            <span id="activeStatusBadge" class="bg-blue-900/40 text-blue-100 text-xs font-medium px-2.5 py-0.5 rounded-full border border-white/20">รอการจดหน่วย</span>
+                        </div>
+                        <h2 id="activeMeterName" class="text-lg sm:text-xl font-bold mt-1.5 tracking-tight">ตู้ MDB-01 อาคารผลิต A</h2>
+                    </div>
+
+                    <!-- Quick Prev / Next Navigation & Edit Current -->
+                    <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl border border-white/15 backdrop-blur-xs">
+                        <button id="cardEditBtn" onclick="openSettingsModal(currentIndex)" class="hidden w-8 h-8 rounded-lg hover:bg-white/20 items-center justify-center transition-colors text-white" title="แก้ไขชื่อและค่า CT ของจุดนี้ (เฉพาะ Admin 9921)">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                        <div id="cardEditDivider" class="hidden h-4 w-[1px] bg-white/25 mx-0.5"></div>
+                        <button onclick="navigateMeter(-1)" id="prevBtn" class="w-8 h-8 rounded-lg hover:bg-white/20 disabled:opacity-40 flex items-center justify-center transition-colors" title="จุดก่อนหน้า">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <span id="navCounter" class="text-xs font-semibold px-2 text-blue-50">1 / 80</span>
+                        <button onclick="navigateMeter(1)" id="nextBtn" class="w-8 h-8 rounded-lg hover:bg-white/20 disabled:opacity-40 flex items-center justify-center transition-colors" title="จุดถัดไป">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-5 sm:p-6 space-y-5">
+                    
+                    <!-- Meter Reference Info Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Previous Reading -->
+                        <div class="bg-[#f8fbff] p-4 rounded-xl border border-blue-100/90 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-500 block">เลขมิเตอร์ครั้งก่อน (Previous)</span>
+                                <span id="prevReadingDisplay" class="text-xl sm:text-2xl font-bold text-slate-800 mt-0.5 block tracking-tight">12,450.00</span>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-blue-100/70 text-[#004098] flex items-center justify-center">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </div>
+                        </div>
+
+                        <!-- CT Ratio -->
+                        <div class="bg-[#f8fbff] p-4 rounded-xl border border-blue-100/90 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-[#004098] block">ตัวคูณ CT Ratio</span>
+                                <div class="flex items-baseline gap-2 mt-0.5">
+                                    <span id="ctRatioDisplay" class="text-xl sm:text-2xl font-bold text-[#004098]">× 20</span>
+                                    <span id="ctSpecDisplay" class="text-xs text-slate-500 font-medium">(100/5A)</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-[#004098] text-white flex items-center justify-center shadow-2xs">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recorder & Date Info Box -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Recorder Name (Auto-filled from Login) -->
+                        <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200/80 flex items-center justify-between gap-2 shadow-2xs">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="bg-[#004098] text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-2xs">
+                                    <i class="fa-solid fa-user-check text-sm"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-semibold text-slate-500 block">ผู้ใช้งาน / ผู้จัดบันทึกข้อมูล</span>
+                                    <p id="recorderDisplay" class="text-sm sm:text-base font-extrabold text-[#004098] truncate">กำลังรอเข้าสู่ระบบ...</p>
+                                    <p id="recorderRoleDisplay" class="text-[11px] text-blue-600 font-medium truncate">รหัสพนักงาน: -</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] bg-white text-[#004098] border border-blue-200 font-bold px-2 py-0.5 rounded-md shrink-0">
+                                Active
+                            </span>
+                        </div>
+
+                        <!-- Record Date Picker -->
+                        <div class="bg-blue-50/50 p-3.5 rounded-xl border border-blue-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="bg-blue-600 text-white w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
+                                    <i class="fa-regular fa-calendar-days text-xs"></i>
+                                </div>
+                                <div>
+                                    <label for="recordDateInput" class="text-[11px] font-semibold text-slate-500 block">วันที่บันทึก <span class="text-red-500">*</span></label>
+                                    <span class="text-[11px] text-blue-600 font-medium">เลือกวันที่จดหน่วย</span>
+                                </div>
+                            </div>
+                            <input type="date" id="recordDateInput" class="px-2.5 py-1.5 bg-white border border-blue-200 rounded-lg text-sm font-semibold text-[#004098] focus:outline-none focus:border-[#004098] focus:ring-2 focus:ring-[#004098]/15">
+                        </div>
+                    </div>
+
+                    <!-- Current Meter Input -->
+                    <div>
+                        <label for="currentInput" class="block text-sm font-bold text-slate-700 mb-2">
+                            ค่าที่จดได้ครั้งนี้ (Current Reading) <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" step="0.01" id="currentInput" oninput="calculateUnits()" placeholder="0.00" 
+                                class="w-full text-2xl sm:text-3xl font-bold text-[#004098] bg-white border-2 border-blue-200 rounded-xl px-4 py-3.5 focus:outline-none focus:border-[#004098] focus:ring-4 focus:ring-[#004098]/10 transition-all placeholder:text-slate-300">
+                            <span id="currentInputUnitBadge" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-md">kWh</span>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Calculation Result Box -->
+                    <div id="resultBox" class="p-4 sm:p-5 rounded-xl border border-blue-100 bg-[#f8fbff] transition-all duration-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-500 block">ค่าสุทธิหลังคูณตัวคูณ (Net Value)</span>
+                                <span id="formulaHint" class="text-xs text-slate-400 mt-0.5 block">สูตร: (ค่าครั้งนี้ - ค่าครั้งก่อน) × ตัวคูณ</span>
+                            </div>
+                            <div class="text-right">
+                                <span id="netUnitsDisplay" class="text-2xl sm:text-3xl font-extrabold text-[#004098]">0.00</span>
+                                <span id="netUnitsUnitBadge" class="text-sm font-bold text-slate-500 ml-1">kWh</span>
+                            </div>
+                        </div>
+
+                        <!-- Negative Warning Message (Hidden by default) -->
+                        <div id="negativeWarning" class="hidden mt-3 pt-3 border-t border-red-200 flex items-start gap-2.5 text-red-600 text-xs sm:text-sm font-medium">
+                            <i class="fa-solid fa-circle-exclamation mt-0.5 text-base shrink-0"></i>
+                            <span>ไม่สามารถบันทึกได้: ค่าที่จดครั้งนี้ต่ำกว่าครั้งก่อนหน้า (ค่าสุทธิติดลบ) กรุณาตรวจสอบตัวเลขอีกครั้ง</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                        <button id="saveBtn" onclick="saveReading()" disabled 
+                            class="flex-1 bg-[#004098] hover:bg-[#003175] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>บันทึกข้อมูลจุดนี้</span>
+                        </button>
+                        
+                        <button onclick="clearCurrentInput()" class="px-5 py-3.5 rounded-xl border border-blue-200 text-[#004098] hover:bg-blue-50 font-semibold text-sm transition-colors">
+                            ล้างตัวเลข
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Subtle Info Tip -->
+            <div class="bg-white/80 border border-blue-100 rounded-xl px-4 py-3 flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-[#004098]"></i>
+                    <span>เมื่อกดบันทึก ระบบจะเลื่อนไปยังจุดถัดไปที่ยังไม่จดให้อัตโนมัติ</span>
+                </div>
+                <span class="hidden sm:inline text-blue-600 font-medium">TORAY Energy Management</span>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Employee Login Gate Modal (Clean Corporate Blue) -->
+    <div id="loginModal" class="fixed inset-0 bg-[#001d4a]/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-blue-100">
+            <!-- Header -->
+            <div class="bg-gradient-to-br from-[#004098] to-[#0058d1] p-6 text-white text-center relative overflow-hidden">
+                <!-- Subtle decorative circle -->
+                <div class="w-40 h-40 bg-white/5 rounded-full absolute -top-16 -right-16"></div>
+                
+                <div class="inline-block bg-white px-5 py-2 rounded-xl shadow-md mb-3.5">
+                    <svg width="104" height="26" viewBox="0 0 120 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TORAY Logo">
+                        <text x="50%" y="23" text-anchor="middle" fill="#004098" font-family="'Inter', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" letter-spacing="2.5">'TORAY'</text>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold tracking-tight">ระบบจดข้อมูลพลังงานไฟฟ้า ประจำวัน</h2>
+                <p class="text-xs text-blue-100 mt-1">กรุณายืนยันรหัสพนักงานก่อนเข้าใช้งานระบบ</p>
+            </div>
+            
+            <!-- Body -->
+            <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="empIdInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                        รหัสพนักงาน (Employee ID) <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400"></i>
+                        <input type="text" id="empIdInput" required autocomplete="off" placeholder="กรอกรหัสพนักงาน" 
+                            class="w-full pl-10 pr-4 py-3 bg-[#f8fbff] border-2 border-blue-100 rounded-xl text-base font-bold text-[#004098] uppercase focus:outline-none focus:border-[#004098] focus:bg-white transition-all">
+                    </div>
+                </div>
+
+                <!-- Error Box -->
+                <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-xmark text-sm shrink-0"></i>
+                    <span>ไม่พบรหัสพนักงานนี้ในระบบ กรุณาตรวจสอบอีกครั้ง</span>
+                </div>
+
+                <button type="submit" class="w-full bg-[#004098] hover:bg-[#003175] text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>เข้าสู่ระบบจดหน่วย</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal (Edit 80 Meters, CT Ratios & Authorized Employees - Admin 9921) -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-[#001d4a]/60 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-blue-100">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-blue-100 bg-gradient-to-r from-[#004098] to-[#0055cc] text-white flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>ตั้งค่าระบบ (Admin Program : 9921)</span>
+                    </h3>
+                    <p class="text-xs text-blue-100">เลือกรายการเมนูย่อยด้านล่างเพื่อจัดการผู้ใช้งาน หรือตั้งค่าจุดจดหน่วยและค่า CT</p>
+                </div>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Sub-menu Navigation Tabs -->
+            <div class="px-6 pt-3.5 bg-[#f4f7fb] border-b border-blue-100 flex flex-wrap gap-2">
+                <button onclick="switchSettingsTab('employees')" id="setTab-employees" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl bg-white text-[#004098] border-t border-x border-blue-100 -mb-[1px] flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-users-gear text-blue-600"></i>
+                    <span>เมนูย่อย 1: เพิ่มรหัสและชื่อบุคคลใช้งานแอป</span>
+                </button>
+                <button onclick="switchSettingsTab('meters')" id="setTab-meters" class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-[#004098] flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-bolt-lightning text-blue-500"></i>
+                    <span>เมนูย่อย 2: ตั้งชื่อจุดจดหน่วย, หน่วยวัด และตัวคูณ CT (80 จุด)</span>
+                </button>
+                <button onclick="switchSettingsTab('backup')" id="setTab-backup" class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-[#004098] flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-database text-blue-500"></i>
+                    <span>เมนูย่อย 3: สำรองและกู้คืนข้อมูลระบบ (Backup/Restore)</span>
+                </button>
+            </div>
+
+            <!-- SUB-MENU 1: Employees Config -->
+            <div id="settingsPanel-employees" class="flex-1 flex flex-col overflow-hidden p-5 sm:p-6">
+                <div class="bg-[#f8fbff] p-4 rounded-xl border border-blue-100 mb-4 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 class="text-xs font-bold text-[#004098] uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>เพิ่มรหัสพนักงานและชื่อผู้มีสิทธิ์ใช้งานโปรแกรม</span>
+                        </h4>
+                        <button onclick="exportEmployeesCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow-2xs transition-colors">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel บัญชีผู้ใช้
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-4">
+                            <input type="text" id="newEmpId" placeholder="รหัสพนักงาน (เช่น 1045, EMP004)" class="w-full px-3.5 py-2.5 bg-white border border-blue-200 rounded-xl text-sm font-bold text-[#004098] uppercase focus:outline-none focus:border-[#004098] focus:ring-2 focus:ring-[#004098]/15">
+                        </div>
+                        <div class="sm:col-span-5">
+                            <input type="text" id="newEmpName" placeholder="ชื่อ - นามสกุล และตำแหน่ง" class="w-full px-3.5 py-2.5 bg-white border border-blue-200 rounded-xl text-sm focus:outline-none focus:border-[#004098] focus:ring-2 focus:ring-[#004098]/15">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <button onclick="addEmployee()" class="w-full h-full bg-[#004098] hover:bg-[#003175] text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-1.5 shadow-xs">
+                                <i class="fa-solid fa-plus"></i> เพิ่มผู้ใช้งาน
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto border border-blue-100 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-blue-50/90 sticky top-0 z-10">
+                            <tr class="text-[#004098] text-xs uppercase border-b border-blue-100">
+                                <th class="p-3 font-bold w-40">รหัสพนักงาน</th>
+                                <th class="p-3 font-bold">ชื่อ - นามสกุล ผู้ใช้งาน</th>
+                                <th class="p-3 font-bold w-28 text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody" class="divide-y divide-blue-50 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-MENU 2: Meters Config -->
+            <div id="settingsPanel-meters" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Unit Types Manager Bar -->
+                <div class="px-6 py-3 bg-[#f8fbff] border-b border-blue-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-bold text-[#004098] mr-1"><i class="fa-solid fa-ruler-combined mr-1"></i>หน่วยวัดที่ใช้งานได้:</span>
+                        <div id="unitTagsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="newUnitInput" placeholder="เพิ่มหน่วยใหม่ (เช่น Bar, m3)" class="px-2.5 py-1.5 bg-white border border-blue-200 rounded-lg text-xs font-semibold text-[#004098] w-40 focus:outline-none focus:border-[#004098]">
+                        <button onclick="addCustomUnit()" class="bg-[#004098] hover:bg-[#003175] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-plus"></i> เพิ่มหน่วย
+                        </button>
+                    </div>
+                </div>
+
+                <div class="px-6 py-3 bg-white border-b border-blue-50 flex flex-wrap items-center justify-between gap-2">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-blue-400 text-xs"></i>
+                        <input type="text" id="settingsSearchInput" oninput="filterSettingsTable()" placeholder="ค้นหารหัสจุด (M-01) หรือชื่อตู้..." 
+                            class="w-full pl-8 pr-3 py-2 bg-[#f8fbff] border border-blue-200 rounded-xl text-xs focus:outline-none focus:border-[#004098]">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportMetersCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow-2xs transition-colors">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel ข้อมูลมิเตอร์
+                        </button>
+                        <button onclick="exportConfigJSON()" class="text-xs bg-white hover:bg-blue-50 text-[#004098] border border-blue-200 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5" title="สำรองข้อมูลทั้งหมด (ตั้งค่า+ผู้ใช้งาน+ประวัติการจด)">
+                            <i class="fa-solid fa-download"></i> สำรองข้อมูลทั้งหมด
+                        </button>
+                        <label class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs" title="กู้คืนข้อมูลจากไฟล์ Backup (.json)">
+                            <i class="fa-solid fa-upload"></i> นำเข้าข้อมูล Backup
+                            <input type="file" id="importConfigFile" accept=".json" onchange="importConfigJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 sm:px-6">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-blue-50/95 backdrop-blur-xs z-10">
+                            <tr class="text-[#004098] text-xs uppercase border-b border-blue-100">
+                                <th class="p-2.5 font-bold w-24 text-center">สถานะใช้งาน</th>
+                                <th class="p-2.5 font-bold w-20">รหัสจุด</th>
+                                <th class="p-2.5 font-bold">ชื่อจุดจดหน่วย / ชื่อตู้ติดตั้ง</th>
+                                <th class="p-2.5 font-bold w-32 text-center">หน่วยที่ใช้</th>
+                                <th class="p-2.5 font-bold w-24 text-center">ตัวคูณ CT</th>
+                                <th class="p-2.5 font-bold w-28">สเปก CT</th>
+                                <th class="p-2.5 font-bold w-32 text-right">ค่าครั้งก่อน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="settingsTableBody" class="divide-y divide-blue-50 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-MENU 3: Full System Backup & Restore -->
+            <div id="settingsPanel-backup" class="hidden flex-1 flex-col overflow-y-auto p-5 sm:p-6 space-y-5">
+                <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#004098] text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm sm:text-base font-bold text-[#004098]">ระบบสำรองและกู้คืนข้อมูลแบบครบวงจร (Full System Backup & Restore)</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            ใช้สำหรับป้องกันข้อมูลสูญหายเมื่อมีการอัปเดตเวอร์ชันโปรแกรม หรือย้ายเครื่องใช้งาน โดยไฟล์สำรอง (<code class="bg-white px-1.5 py-0.5 rounded border border-blue-100 text-[#004098] font-bold">.json</code>) จะเก็บข้อมูลครบทั้ง 4 ส่วน ได้แก่: 
+                            <strong>1) รายชื่อและรหัสพนักงาน</strong>, <strong>2) ตั้งค่าจุดจดหน่วยทั้ง 80 จุด & ค่า CT</strong>, <strong>3) หน่วยวัดที่กำหนดเอง</strong> และ <strong>4) ประวัติการจดหน่วยทั้งหมด</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Card 1: Export Backup -->
+                    <div class="bg-white border border-blue-100 rounded-2xl p-5 shadow-2xs flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2.5 text-[#004098] font-bold text-base mb-2">
+                                <span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center"><i class="fa-solid fa-cloud-arrow-down"></i></span>
+                                <span>1. สำรองข้อมูลทั้งหมด (Export Backup)</span>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                ดาวน์โหลดไฟล์สำรองข้อมูลปัจจุบันเก็บไว้ในเครื่องคอมพิวเตอร์หรือมือถือ แนะนำให้กดสำรองข้อมูลทุกครั้งหลังจากตั้งค่าหรือจดหน่วยเสร็จสิ้น
+                            </p>
+                            <div class="mt-3 p-3 bg-[#f8fbff] rounded-xl border border-blue-50 text-xs text-slate-600 space-y-1">
+                                <div class="flex justify-between"><span>จำนวนจุดมิเตอร์:</span><span class="font-bold text-[#004098]">80 จุด</span></div>
+                                <div class="flex justify-between"><span>บัญชีผู้ใช้งานในระบบ:</span><span id="backupEmpCount" class="font-bold text-[#004098]">4 บัญชี</span></div>
+                                <div class="flex justify-between"><span>ประวัติการบันทึกสะสม:</span><span id="backupLogCount" class="font-bold text-[#004098]">0 รายการ</span></div>
+                            </div>
+                        </div>
+                        <button onclick="exportConfigJSON()" class="w-full bg-[#004098] hover:bg-[#003175] text-white font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                            <i class="fa-solid fa-download"></i>
+                            <span>ดาวน์โหลดไฟล์ Backup (.json)</span>
+                        </button>
+                    </div>
+
+                    <!-- Card 2: Restore Backup -->
+                    <div class="bg-white border-2 border-dashed border-blue-300 rounded-2xl p-5 shadow-2xs flex flex-col justify-between gap-4 bg-gradient-to-b from-white to-blue-50/30">
+                        <div>
+                            <div class="flex items-center gap-2.5 text-[#004098] font-bold text-base mb-2">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                                <span>2. นำเข้าข้อมูลที่ Backup ไว้ (Restore)</span>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                เลือกไฟล์สำรอง (<code class="text-[#004098] font-semibold">.json</code>) ที่เคยบันทึกไว้ เพื่อกู้คืนชื่อจุด, ค่า CT, รหัสพนักงาน และประวัติการจดหน่วยทั้งหมดกลับเข้าสู่โปรแกรมทันที
+                            </p>
+                            <div class="mt-3 p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-start gap-2">
+                                <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0"></i>
+                                <span>การนำเข้าไฟล์ Backup จะอัปเดตข้อมูลจุดมิเตอร์ รายชื่อพนักงาน และกู้คืนประวัติการจดหน่วยให้ตรงกับไฟล์สำรอง</span>
+                            </div>
+                        </div>
+                        <label class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span>เลือกไฟล์ Backup (.json) เพื่อนำเข้า</span>
+                            <input type="file" accept=".json" onchange="importConfigJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-3.5 border-t border-blue-100 bg-[#f8fbff] flex items-center justify-between">
+                <span class="text-xs text-slate-500 hidden sm:inline">ข้อมูลจะอัปเดตและบันทึกถาวรบนคลาวด์ทันทีที่กดบันทึก</span>
+                <div class="flex gap-2 ml-auto">
+                    <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-blue-200 text-slate-600 hover:bg-white text-sm font-semibold">ปิดหน้าต่าง</button>
+                    <button onclick="saveAllSettings()" class="bg-[#004098] hover:bg-[#003175] text-white px-5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-check"></i> บันทึกการตั้งค่าทั้งหมด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History & Export Modal -->
+    <div id="historyModal" class="hidden fixed inset-0 bg-[#001d4a]/60 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-blue-100">
+            <div class="px-6 py-4 border-b border-blue-100 bg-gradient-to-r from-[#004098] to-[#0055cc] text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold">ประวัติการบันทึกข้อมูลพลังงานไฟฟ้า</h3>
+                    <p class="text-xs text-blue-100">ตรวจสอบรายการและส่งออกไฟล์ Excel (CSV)</p>
+                </div>
+                <button onclick="closeHistoryModal()" class="w-8 h-8 rounded-lg hover:bg-white/20 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-5 overflow-y-auto flex-1">
+                <div class="overflow-x-auto border border-blue-100 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-blue-50/80 text-[#004098] text-xs uppercase border-b border-blue-100">
+                                <th class="p-3 font-bold">วันที่บันทึก</th>
+                                <th class="p-3 font-bold">เวลาที่ส่ง</th>
+                                <th class="p-3 font-bold">รหัสจุด</th>
+                                <th class="p-3 font-bold">ชื่อจุดติดตั้ง</th>
+                                <th class="p-3 font-bold text-right">ครั้งก่อน</th>
+                                <th class="p-3 font-bold text-right">ครั้งนี้</th>
+                                <th class="p-3 font-bold text-center">ตัวคูณ</th>
+                                <th class="p-3 font-bold text-right">ค่าสุทธิ</th>
+                                <th class="p-3 font-bold text-center">หน่วย</th>
+                                <th class="p-3 font-bold">ผู้จัดบันทึก</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-blue-50 text-sm">
+                            <!-- Rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 border-t border-blue-100 bg-[#f8fbff] flex flex-wrap items-center justify-between gap-3">
+                <button onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl border border-blue-200 text-slate-600 hover:bg-white text-sm font-semibold">ปิดหน้าต่าง</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label id="historyRestoreBtn" class="hidden bg-white hover:bg-blue-50 text-[#004098] border border-blue-200 px-4 py-2 rounded-xl text-sm font-bold items-center gap-2 cursor-pointer transition-colors" title="นำเข้าข้อมูลจากไฟล์ Backup (.json)">
+                        <i class="fa-solid fa-upload text-blue-600"></i>
+                        <span>นำเข้าข้อมูล Backup</span>
+                        <input type="file" accept=".json" onchange="importConfigJSON(event)" class="hidden">
+                    </label>
+                    <button id="historyBackupBtn" onclick="exportConfigJSON()" class="hidden bg-white hover:bg-blue-50 text-[#004098] border border-blue-200 px-4 py-2 rounded-xl text-sm font-bold items-center gap-2 transition-colors" title="สำรองข้อมูลทั้งหมดเป็นไฟล์ .json">
+                        <i class="fa-solid fa-download text-blue-600"></i>
+                        <span>สำรองข้อมูล (.json)</span>
+                    </button>
+                    <button onclick="exportCSV()" class="bg-[#004098] hover:bg-[#003175] text-white px-5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>ส่งออก CSV (Excel)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-[#004098] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-blue-400/30">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-blue-200 text-lg"></i>
+        <span id="toastMessage">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Your web app's Firebase configuration (toray-electric-meter)
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyD-jPv_5eL_I6gVPfA6OAH5CyuEZjJsW3Y",
+            authDomain: "toray-electric-meter.firebaseapp.com",
+            projectId: "toray-electric-meter",
+            storageBucket: "toray-electric-meter.firebasestorage.app",
+            messagingSenderId: "59429823323",
+            appId: "1:59429823323:web:da9a7dc2abf9752354707e",
+            measurementId: "G-RC97PNB9YR"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'toray-energy-meter-80';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let cloudUser = null;
+        let stateDocRef = null;
+
+        async function initCloudStorage() {
+            if (!firebaseConfig) {
+                console.warn("Cloud config not found, running in memory mode.");
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    cloudUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    cloudUser = cred.user;
+                }
+
+                if (!cloudUser) return;
+
+                // Rule 1: Strict public data path for shared multi-user app
+                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'energy_app_state', 'master_state');
+
+                // Listen for real-time updates & load saved state on startup
+                onSnapshot(stateDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        if (typeof window.applyCloudState === 'function') {
+                            window.applyCloudState(data);
+                        }
+                    } else {
+                        // First time initialization: save default state to cloud
+                        if (typeof window.syncStateToCloud === 'function') {
+                            window.syncStateToCloud();
+                        }
+                    }
+                }, (error) => {
+                    console.error("Cloud sync listener error:", error);
+                });
+            } catch (err) {
+                console.error("Cloud initialization failed:", err);
+            }
+        }
+
+        // Expose save function globally to standard script
+        window.syncStateToCloud = async function() {
+            if (!db || !cloudUser || !stateDocRef) return;
+            try {
+                const payload = window.getAppStatePayload();
+                await setDoc(stateDocRef, {
+                    ...payload,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {
+                console.error("Failed to save state to cloud:", err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('เกิดข้อผิดพลาดในการซิงก์ข้อมูลขึ้นคลาวด์', 'error');
+                }
+            }
+        };
+
+        initCloudStorage();
+    </script>
+
+    <script>
+        // Default 80 Meters Dataset
+        const ctPresets = [
+            { ratio: 1, spec: 'Direct' },
+            { ratio: 20, spec: '100/5A' },
+            { ratio: 40, spec: '200/5A' },
+            { ratio: 80, spec: '400/5A' },
+            { ratio: 160, spec: '800/5A' }
+        ];
+
+        const areaNames = [
+            'อาคารผลิต A (Line 1)', 'อาคารผลิต A (Line 2)', 'อาคารผลิต B (Chiller)', 
+            'อาคารผลิต B (Compressor)', 'อาคารสาธารณูปโภค (Boiler)', 'ระบบบำบัดน้ำเสีย (WWT)',
+            'คลังสินค้า (Warehouse)', 'อาคารสำนักงาน (Office)'
+        ];
+
+        // Available Measurement Units (Editable/Addable by Admin)
+        let availableUnits = ['kWh', 'Amp', 'องศา C', 'Level'];
+
+        let meters = Array.from({ length: 80 }, (_, i) => {
+            const num = String(i + 1).padStart(2, '0');
+            const preset = ctPresets[i % ctPresets.length];
+            const area = areaNames[i % areaNames.length];
+            return {
+                index: i,
+                id: `M-${num}`,
+                name: `ตู้ MDB-${num} ${area}`,
+                unit: 'kWh',
+                ctRatio: preset.ratio,
+                ctSpec: preset.spec,
+                lastReading: parseFloat((12450 + (i * 342.5)).toFixed(2)),
+                isActive: true,
+                isRecorded: false,
+                recordedValue: null,
+                recordedNet: null,
+                recordedDate: null,
+                recordedTime: null,
+                recordedBy: null
+            };
+        });
+
+        let currentIndex = 0;
+        let currentFilter = 'all';
+        let historyLogs = [];
+
+        // Authorized Employees Database (9921 is designated as Admin Program)
+        let authorizedEmployees = [
+            { id: '9921', name: 'ผู้ดูแลระบบ (Admin Program)', isAdmin: true },
+            { id: 'EMP001', name: 'สมชาย ใจดี (ช่างเทคนิค)', isAdmin: false },
+            { id: 'EMP002', name: 'วิภาดา รักงาน (วิศวกรไฟฟ้า)', isAdmin: false },
+            { id: 'EMP003', name: 'ณัฐพล มั่นคง (เจ้าหน้าที่ซ่อมบำรุง)', isAdmin: false }
+        ];
+
+        let currentUser = null;
+
+        // Set Today's Date as Default in Date Picker
+        function setDefaultRecordDate() {
+            const dateInput = document.getElementById('recordDateInput');
+            if (dateInput && !dateInput.value) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+        }
+
+        // Check if current user has Admin Program privileges (ID: 9921)
+        function isUserAdmin() {
+            return currentUser && (currentUser.id === '9921' || currentUser.isAdmin === true);
+        }
+
+        // Toggle visibility of Admin-only controls
+        function updateAdminUI() {
+            const admin = isUserAdmin();
+            const headerSettingsBtn = document.getElementById('headerSettingsBtn');
+            const cardEditBtn = document.getElementById('cardEditBtn');
+            const cardEditDivider = document.getElementById('cardEditDivider');
+            const historyRestoreBtn = document.getElementById('historyRestoreBtn');
+            const historyBackupBtn = document.getElementById('historyBackupBtn');
+
+            if (admin) {
+                headerSettingsBtn.classList.remove('hidden');
+                headerSettingsBtn.classList.add('flex');
+                cardEditBtn.classList.remove('hidden');
+                cardEditBtn.classList.add('flex');
+                cardEditDivider.classList.remove('hidden');
+                if (historyRestoreBtn) {
+                    historyRestoreBtn.classList.remove('hidden');
+                    historyRestoreBtn.classList.add('flex');
+                }
+                if (historyBackupBtn) {
+                    historyBackupBtn.classList.remove('hidden');
+                    historyBackupBtn.classList.add('flex');
+                }
+            } else {
+                headerSettingsBtn.classList.add('hidden');
+                headerSettingsBtn.classList.remove('flex');
+                cardEditBtn.classList.add('hidden');
+                cardEditBtn.classList.remove('flex');
+                cardEditDivider.classList.add('hidden');
+                if (historyRestoreBtn) {
+                    historyRestoreBtn.classList.add('hidden');
+                    historyRestoreBtn.classList.remove('flex');
+                }
+                if (historyBackupBtn) {
+                    historyBackupBtn.classList.add('hidden');
+                    historyBackupBtn.classList.remove('flex');
+                }
+            }
+        }
+
+        // Format YYYY-MM-DD to DD/MM/YYYY for display
+        function formatDisplayDate(isoDate) {
+            if (!isoDate) return '-';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        // Initialize App
+        function initApp() {
+            setDefaultRecordDate();
+            renderMeterList();
+            selectMeter(0);
+            updateProgress();
+        }
+
+        // Prepare State Payload for Cloud Persistence
+        window.getAppStatePayload = function() {
+            return {
+                availableUnits: availableUnits,
+                meters: meters,
+                authorizedEmployees: authorizedEmployees,
+                historyLogs: historyLogs
+            };
+        };
+
+        // Apply Loaded Cloud State to UI
+        window.applyCloudState = function(data) {
+            if (Array.isArray(data.availableUnits) && data.availableUnits.length > 0) {
+                availableUnits = data.availableUnits;
+            }
+            if (Array.isArray(data.meters) && data.meters.length > 0) {
+                meters = data.meters;
+            }
+            if (Array.isArray(data.authorizedEmployees) && data.authorizedEmployees.length > 0) {
+                authorizedEmployees = data.authorizedEmployees;
+                if (!authorizedEmployees.some(emp => emp.id === '9921')) {
+                    authorizedEmployees.unshift({ id: '9921', name: 'ผู้ดูแลระบบ (Admin Program)', isAdmin: true });
+                }
+            }
+            if (Array.isArray(data.historyLogs)) {
+                historyLogs = data.historyLogs;
+            }
+
+            updateProgress();
+            renderMeterList();
+            selectMeter(currentIndex);
+
+            // Refresh open modals if currently visible
+            if (!document.getElementById('settingsModal').classList.contains('hidden')) {
+                renderEmployeeTable();
+                renderUnitTags();
+                renderSettingsTable();
+                updateBackupSummary();
+            }
+            if (!document.getElementById('historyModal').classList.contains('hidden')) {
+                openHistoryModal();
+            }
+        };
+
+        // Login Handling
+        function handleLogin(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('empIdInput');
+            const errorEl = document.getElementById('loginErrorMsg');
+            const enteredId = inputEl.value.trim().toUpperCase();
+
+            const foundUser = authorizedEmployees.find(emp => emp.id.toUpperCase() === enteredId);
+
+            if (foundUser) {
+                currentUser = foundUser;
+                errorEl.classList.add('hidden');
+                document.getElementById('loginModal').classList.add('hidden');
+                
+                // Update UI with logged-in employee info
+                const adminBadge = isUserAdmin() ? ' [ADMIN]' : '';
+                const displayString = `${foundUser.id} - ${foundUser.name}${adminBadge}`;
+                document.getElementById('recorderDisplay').textContent = `${foundUser.name}${adminBadge}`;
+                document.getElementById('recorderRoleDisplay').textContent = `รหัสพนักงาน: ${foundUser.id}`;
+                document.getElementById('headerUserName').textContent = displayString;
+                document.getElementById('headerUserBadge').classList.remove('hidden');
+                document.getElementById('headerUserBadge').classList.add('flex');
+
+                updateAdminUI();
+                showToast(`ยินดีต้อนรับคุณ ${foundUser.name}${adminBadge}`, 'success');
+                setTimeout(() => document.getElementById('currentInput').focus(), 200);
+            } else {
+                errorEl.classList.remove('hidden');
+                inputEl.focus();
+                inputEl.select();
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            updateAdminUI();
+            document.getElementById('empIdInput').value = '';
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('headerUserBadge').classList.add('hidden');
+            document.getElementById('headerUserBadge').classList.remove('flex');
+            document.getElementById('recorderDisplay').textContent = 'กำลังรอเข้าสู่ระบบ...';
+            document.getElementById('recorderRoleDisplay').textContent = 'รหัสพนักงาน: -';
+            document.getElementById('loginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('empIdInput').focus(), 100);
+        }
+
+        // Render Left Sidebar List (Clean Blue Theme)
+        function renderMeterList() {
+            const container = document.getElementById('meterListContainer');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            const filtered = meters.filter(m => {
+                if (m.isActive === false) return false;
+                const matchesSearch = m.id.toLowerCase().includes(searchTerm) || m.name.toLowerCase().includes(searchTerm);
+                if (currentFilter === 'pending') return matchesSearch && !m.isRecorded;
+                if (currentFilter === 'done') return matchesSearch && m.isRecorded;
+                return matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">ไม่พบจุดมิเตอร์ที่เปิดใช้งาน</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => {
+                const isSelected = m.index === currentIndex;
+                const baseClasses = "w-full text-left p-3 rounded-xl transition-all flex items-center justify-between gap-3 cursor-pointer";
+                const stateClasses = isSelected 
+                    ? "bg-[#004098] text-white shadow-sm" 
+                    : "hover:bg-blue-50/80 text-slate-700";
+
+                const idBadgeClasses = isSelected
+                    ? "bg-white text-[#004098]"
+                    : (m.isRecorded ? "bg-blue-100 text-[#004098]" : "bg-slate-100 text-slate-600");
+
+                const subTextClasses = isSelected ? "text-blue-200" : "text-slate-400";
+
+                const statusIcon = m.isRecorded 
+                    ? `<span class="${isSelected ? 'text-blue-200' : 'text-blue-600'} flex items-center gap-1 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> ${m.recordedNet.toLocaleString('en-US', {maximumFractionDigits: 1})} ${m.unit}</span>`
+                    : `<span class="text-xs ${subTextClasses} font-medium">×${m.ctRatio} (${m.unit})</span>`;
+
+                return `
+                    <div onclick="selectMeter(${m.index})" class="${baseClasses} ${stateClasses}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-xs font-extrabold px-2 py-1 rounded-lg shrink-0 ${idBadgeClasses}">
+                                ${m.id}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold truncate">${m.name}</p>
+                                <p class="text-xs ${subTextClasses} truncate">ครั้งก่อน: ${m.lastReading.toLocaleString('en-US', {minimumFractionDigits: 2})} ${m.unit}</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            ${statusIcon}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Select a Meter
+        function selectMeter(index) {
+            const activeMeters = meters.filter(m => m.isActive !== false);
+            if (activeMeters.length === 0) {
+                document.getElementById('activeMeterId').textContent = '-';
+                document.getElementById('activeMeterName').textContent = 'ไม่มีจุดมิเตอร์ที่เปิดใช้งาน (กรุณาเปิดจุดในหน้าตั้งค่า)';
+                document.getElementById('navCounter').textContent = '0 / 0';
+                document.getElementById('saveBtn').disabled = true;
+                return;
+            }
+
+            if (meters[index] && meters[index].isActive === false) {
+                index = activeMeters[0].index;
+            }
+
+            currentIndex = index;
+            const meter = meters[index];
+            const activePos = activeMeters.findIndex(m => m.index === index);
+
+            // Update Header & Info Cards
+            document.getElementById('activeMeterId').textContent = meter.id;
+            document.getElementById('activeMeterName').textContent = meter.name;
+            document.getElementById('navCounter').textContent = `${activePos + 1} / ${activeMeters.length}`;
+            document.getElementById('prevReadingDisplay').textContent = `${meter.lastReading.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${meter.unit}`;
+            document.getElementById('ctRatioDisplay').textContent = `× ${meter.ctRatio}`;
+            document.getElementById('ctSpecDisplay').textContent = `(${meter.ctSpec})`;
+            document.getElementById('currentInputUnitBadge').textContent = meter.unit;
+            document.getElementById('netUnitsUnitBadge').textContent = meter.unit;
+            const badge = document.getElementById('activeStatusBadge');
+            if (meter.isRecorded) {
+                badge.textContent = `จดแล้ว (${meter.recordedDate || ''} ${meter.recordedTime})`;
+                badge.className = "bg-white/20 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full border border-white/30";
+            } else {
+                badge.textContent = "รอการจดหน่วย";
+                badge.className = "bg-blue-900/40 text-blue-100 text-xs font-medium px-2.5 py-0.5 rounded-full border border-white/20";
+            }
+
+            // Navigation Button States
+            document.getElementById('prevBtn').disabled = activePos <= 0;
+            document.getElementById('nextBtn').disabled = activePos === -1 || activePos >= activeMeters.length - 1;
+
+            // Populate or Reset Input
+            const inputEl = document.getElementById('currentInput');
+            if (meter.isRecorded && meter.recordedValue !== null) {
+                inputEl.value = meter.recordedValue;
+            } else {
+                inputEl.value = '';
+            }
+
+            calculateUnits();
+            renderMeterList();
+            
+            if (window.innerWidth >= 1024 && currentUser) {
+                inputEl.focus();
+            }
+        }
+
+        // Real-time CT Calculation & Negative Validation
+        function calculateUnits() {
+            const meter = meters[currentIndex];
+            const inputVal = document.getElementById('currentInput').value;
+            const netDisplay = document.getElementById('netUnitsDisplay');
+            const formulaHint = document.getElementById('formulaHint');
+            const resultBox = document.getElementById('resultBox');
+            const warningEl = document.getElementById('negativeWarning');
+            const saveBtn = document.getElementById('saveBtn');
+
+            if (inputVal === '' || isNaN(parseFloat(inputVal))) {
+                netDisplay.textContent = '0.00';
+                netDisplay.className = 'text-2xl sm:text-3xl font-extrabold text-[#004098]';
+                formulaHint.textContent = `สูตร: (เลขครั้งนี้ - ${meter.lastReading.toLocaleString('en-US', {minimumFractionDigits: 2})}) × ${meter.ctRatio}`;
+                resultBox.className = 'p-4 sm:p-5 rounded-xl border border-blue-100 bg-[#f8fbff] transition-all duration-200';
+                warningEl.classList.add('hidden');
+                saveBtn.disabled = true;
+                return;
+            }
+
+            const curr = parseFloat(inputVal);
+            const prev = meter.lastReading;
+            const ct = meter.ctRatio;
+            
+            const diff = curr - prev;
+            const netUnits = diff * ct;
+
+            netDisplay.textContent = netUnits.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            formulaHint.textContent = `คำนวณ: (${curr.toLocaleString('en-US', {minimumFractionDigits: 2})} - ${prev.toLocaleString('en-US', {minimumFractionDigits: 2})}) × ${ct}`;
+
+            if (netUnits < 0) {
+                // Negative Condition -> Block Save
+                netDisplay.className = 'text-2xl sm:text-3xl font-extrabold text-red-600';
+                resultBox.className = 'p-4 sm:p-5 rounded-xl border-2 border-red-200 bg-red-50/70 transition-all duration-200';
+                warningEl.classList.remove('hidden');
+                saveBtn.disabled = true;
+            } else {
+                // Valid Condition -> Allow Save (Clean Blue Highlight)
+                netDisplay.className = 'text-2xl sm:text-3xl font-extrabold text-[#004098]';
+                resultBox.className = 'p-4 sm:p-5 rounded-xl border-2 border-[#004098]/30 bg-blue-50/60 transition-all duration-200';
+                warningEl.classList.add('hidden');
+                saveBtn.disabled = false;
+            }
+        }
+
+        // Save Reading
+        function saveReading() {
+            if (!currentUser) {
+                showToast('กรุณายืนยันรหัสพนักงานก่อนบันทึกข้อมูล', 'error');
+                document.getElementById('loginModal').classList.remove('hidden');
+                return;
+            }
+
+            const recordDate = document.getElementById('recordDateInput').value;
+            if (!recordDate) {
+                showToast('กรุณาเลือกวันที่บันทึกข้อมูล', 'error');
+                document.getElementById('recordDateInput').focus();
+                return;
+            }
+
+            const meter = meters[currentIndex];
+            const inputVal = document.getElementById('currentInput').value;
+            if (inputVal === '') return;
+
+            const curr = parseFloat(inputVal);
+            const diff = curr - meter.lastReading;
+            const netUnits = diff * meter.ctRatio;
+
+            if (netUnits < 0) {
+                showToast('ไม่สามารถบันทึกได้ เนื่องจากค่าหน่วยติดลบ', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const recorderText = `${currentUser.id} - ${currentUser.name}`;
+
+            // Create Log Entry
+            const logEntry = {
+                recordDate: recordDate,
+                displayDate: formatDisplayDate(recordDate),
+                timestamp: timeStr,
+                meterId: meter.id,
+                meterName: meter.name,
+                unit: meter.unit,
+                prevReading: meter.lastReading,
+                currReading: curr,
+                ctRatio: meter.ctRatio,
+                netUnits: netUnits,
+                recordedBy: recorderText
+            };
+
+            // Update or Add to History
+            const existingLogIdx = historyLogs.findIndex(l => l.meterId === meter.id && l.recordDate === recordDate);
+            if (existingLogIdx > -1) {
+                historyLogs[existingLogIdx] = logEntry;
+            } else {
+                historyLogs.unshift(logEntry);
+            }
+
+            // Update Meter State
+            meter.isRecorded = true;
+            meter.recordedValue = curr;
+            meter.recordedNet = netUnits;
+            meter.recordedDate = formatDisplayDate(recordDate);
+            meter.recordedTime = timeStr;
+            meter.recordedBy = recorderText;
+
+            if (typeof window.syncStateToCloud === 'function') {
+                window.syncStateToCloud();
+            }
+
+            showToast(`บันทึกจุด ${meter.id} วันที่ ${formatDisplayDate(recordDate)} เรียบร้อยแล้ว`, 'success');
+            
+            updateProgress();
+            renderMeterList();
+            
+            // Auto advance to next active unrecorded meter if available
+            const nextUnrecordedIdx = meters.findIndex((m, idx) => idx > currentIndex && m.isActive !== false && !m.isRecorded);
+            if (nextUnrecordedIdx !== -1) {
+                selectMeter(nextUnrecordedIdx);
+            } else {
+                selectMeter(currentIndex);
+            }
+        }
+
+        // Clear Input
+        function clearCurrentInput() {
+            document.getElementById('currentInput').value = '';
+            calculateUnits();
+            document.getElementById('currentInput').focus();
+        }
+
+        // Navigate Prev / Next (Active Meters Only)
+        function navigateMeter(step) {
+            const activeMeters = meters.filter(m => m.isActive !== false);
+            const activePos = activeMeters.findIndex(m => m.index === currentIndex);
+            const targetPos = activePos + step;
+            if (targetPos >= 0 && targetPos < activeMeters.length) {
+                selectMeter(activeMeters[targetPos].index);
+            }
+        }
+
+        // Filter & Tabs
+        function setFilter(filter) {
+            currentFilter = filter;
+            ['all', 'pending', 'done'].forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                if (tab === filter) {
+                    el.className = "flex-1 py-1.5 rounded-lg bg-[#004098] text-white shadow-xs transition-all";
+                } else {
+                    el.className = "flex-1 py-1.5 rounded-lg text-slate-600 hover:text-[#004098] transition-all";
+                }
+            });
+            renderMeterList();
+        }
+
+        function filterMeters() {
+            renderMeterList();
+        }
+
+        // Update Progress Counters (Count only Active Meters)
+        function updateProgress() {
+            const activeMeters = meters.filter(m => m.isActive !== false);
+            const totalActive = activeMeters.length;
+            const doneCount = activeMeters.filter(m => m.isRecorded).length;
+            const pendingCount = totalActive - doneCount;
+            const percent = totalActive > 0 ? (doneCount / totalActive) * 100 : 0;
+
+            document.getElementById('progressText').textContent = `${doneCount} / ${totalActive}`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('logCountBadge').textContent = historyLogs.length;
+
+            document.getElementById('tab-all').textContent = `ทั้งหมด (${totalActive})`;
+            document.getElementById('tab-pending').textContent = `ยังไม่จด (${pendingCount})`;
+            document.getElementById('tab-done').textContent = `จดแล้ว (${doneCount})`;
+        }
+
+        // Settings Modal Functions (Sub-menu Controller)
+        function switchSettingsTab(tabName) {
+            const metersTabBtn = document.getElementById('setTab-meters');
+            const empTabBtn = document.getElementById('setTab-employees');
+            const backupTabBtn = document.getElementById('setTab-backup');
+            const metersPanel = document.getElementById('settingsPanel-meters');
+            const empPanel = document.getElementById('settingsPanel-employees');
+            const backupPanel = document.getElementById('settingsPanel-backup');
+
+            const activeClass = "px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl bg-white text-[#004098] border-t border-x border-blue-100 -mb-[1px] flex items-center gap-2 transition-all";
+            const inactiveClass = "px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-[#004098] flex items-center gap-2 transition-all";
+
+            // Reset all tabs & panels
+            [metersTabBtn, empTabBtn, backupTabBtn].forEach(btn => {
+                if (btn) btn.className = inactiveClass;
+            });
+            [metersPanel, empPanel, backupPanel].forEach(panel => {
+                if (panel) {
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
+                }
+            });
+
+            if (tabName === 'meters') {
+                metersTabBtn.className = activeClass;
+                metersPanel.classList.remove('hidden');
+                metersPanel.classList.add('flex');
+                renderUnitTags();
+                renderSettingsTable();
+            } else if (tabName === 'backup') {
+                backupTabBtn.className = activeClass;
+                backupPanel.classList.remove('hidden');
+                backupPanel.classList.add('flex');
+                updateBackupSummary();
+            } else {
+                empTabBtn.className = activeClass;
+                empPanel.classList.remove('hidden');
+                empPanel.classList.add('flex');
+                renderEmployeeTable();
+            }
+        }
+
+        function updateBackupSummary() {
+            const empEl = document.getElementById('backupEmpCount');
+            const logEl = document.getElementById('backupLogCount');
+            if (empEl) empEl.textContent = `${authorizedEmployees.length} บัญชี`;
+            if (logEl) logEl.textContent = `${historyLogs.length} รายการ`;
+        }
+
+        // Toggle Active/Inactive status in Settings Table UI
+        function toggleMeterActiveUI(index) {
+            const checkbox = document.getElementById(`cfg-active-${index}`);
+            const label = document.getElementById(`cfg-active-label-${index}`);
+            const row = document.getElementById(`setting-row-${index}`);
+            if (!checkbox || !label || !row) return;
+
+            if (checkbox.checked) {
+                label.textContent = 'เปิด';
+                label.className = 'text-xs font-bold text-emerald-600 w-7 text-left';
+                row.classList.remove('opacity-55', 'bg-slate-50/70');
+            } else {
+                label.textContent = 'ปิด';
+                label.className = 'text-xs font-bold text-slate-400 w-7 text-left';
+                row.classList.add('opacity-55', 'bg-slate-50/70');
+            }
+        }
+
+        // Custom Units Management
+        function renderUnitTags() {
+            const container = document.getElementById('unitTagsContainer');
+            if (!container) return;
+            container.innerHTML = availableUnits.map((u, idx) => {
+                const isDefault = idx < 4;
+                return `
+                    <span class="inline-flex items-center gap-1 bg-white border border-blue-200 text-[#004098] text-xs font-bold px-2.5 py-1 rounded-lg shadow-2xs">
+                        ${u}
+                        ${!isDefault ? `<button onclick="removeCustomUnit(${idx})" class="text-slate-400 hover:text-red-500 ml-0.5" title="ลบหน่วยนี้"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function addCustomUnit() {
+            if (!isUserAdmin()) return;
+            const input = document.getElementById('newUnitInput');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('กรุณากรอกชื่อหน่วยวัดที่ต้องการเพิ่ม', 'error');
+                return;
+            }
+            if (availableUnits.some(u => u.toLowerCase() === val.toLowerCase())) {
+                showToast('มีหน่วยวัดนี้อยู่ในระบบแล้ว', 'error');
+                return;
+            }
+            availableUnits.push(val);
+            input.value = '';
+            renderUnitTags();
+            renderSettingsTable();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+            showToast(`เพิ่มหน่วยวัด "${val}" เรียบร้อยแล้ว`, 'success');
+        }
+
+        function removeCustomUnit(idx) {
+            if (!isUserAdmin() || idx < 4) return;
+            const removedUnit = availableUnits[idx];
+            availableUnits.splice(idx, 1);
+            meters.forEach(m => {
+                if (m.unit === removedUnit) m.unit = 'kWh';
+            });
+            renderUnitTags();
+            renderSettingsTable();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+            showToast(`ลบหน่วยวัด "${removedUnit}" แล้ว`, 'success');
+        }
+
+        function openSettingsModal(focusIndex = null) {
+            if (!isUserAdmin()) {
+                showToast('สงวนสิทธิ์เฉพาะผู้ดูแลระบบ (รหัส 9921) เท่านั้น', 'error');
+                return;
+            }
+            document.getElementById('settingsSearchInput').value = '';
+            document.getElementById('settingsModal').classList.remove('hidden');
+
+            if (focusIndex !== null) {
+                // If clicked edit icon on a specific meter card, jump directly to Sub-menu 2
+                switchSettingsTab('meters');
+                setTimeout(() => {
+                    const row = document.getElementById(`setting-row-${focusIndex}`);
+                    if (row) {
+                        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        row.classList.add('bg-blue-50/90');
+                    }
+                }, 100);
+            } else {
+                // Default open on Sub-menu 1 (Manage Employees)
+                switchSettingsTab('employees');
+            }
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function renderSettingsTable() {
+            const tbody = document.getElementById('settingsTableBody');
+            const keyword = document.getElementById('settingsSearchInput').value.toLowerCase();
+
+            const filtered = meters.filter(m => 
+                m.id.toLowerCase().includes(keyword) || 
+                m.name.toLowerCase().includes(keyword) ||
+                m.unit.toLowerCase().includes(keyword) ||
+                m.ctSpec.toLowerCase().includes(keyword)
+            );
+
+            tbody.innerHTML = filtered.map(m => {
+                const isActive = m.isActive !== false;
+                const unitOptions = availableUnits.map(u => 
+                    `<option value="${u}" ${m.unit === u ? 'selected' : ''}>${u}</option>`
+                ).join('');
+
+                return `
+                <tr id="setting-row-${m.index}" class="hover:bg-blue-50/40 transition-colors ${!isActive ? 'opacity-55 bg-slate-50/70' : ''}">
+                    <td class="p-2.5 text-center">
+                        <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="cfg-active-${m.index}" ${isActive ? 'checked' : ''} onchange="toggleMeterActiveUI(${m.index})" class="sr-only peer">
+                            <div class="relative w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 shadow-inner"></div>
+                            <span id="cfg-active-label-${m.index}" class="text-xs font-bold ${isActive ? 'text-emerald-600' : 'text-slate-400'} w-7 text-left">${isActive ? 'เปิด' : 'ปิด'}</span>
+                        </label>
+                    </td>
+                    <td class="p-2.5 font-bold text-[#004098]">${m.id}</td>
+                    <td class="p-2.5">
+                        <input type="text" id="cfg-name-${m.index}" value="${m.name}" 
+                            class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-sm focus:outline-none focus:border-[#004098]">
+                    </td>
+                    <td class="p-2.5 text-center">
+                        <select id="cfg-unit-${m.index}" 
+                            class="w-full px-2 py-1.5 bg-white border border-blue-200 rounded-lg text-sm font-bold text-[#004098] focus:outline-none focus:border-[#004098]">
+                            ${unitOptions}
+                        </select>
+                    </td>
+                    <td class="p-2.5">
+                        <input type="number" step="0.1" min="0.1" id="cfg-ct-${m.index}" value="${m.ctRatio}" 
+                            class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-sm text-center font-bold text-[#004098] focus:outline-none focus:border-[#004098]">
+                    </td>
+                    <td class="p-2.5">
+                        <input type="text" id="cfg-spec-${m.index}" value="${m.ctSpec}" 
+                            class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-sm focus:outline-none focus:border-[#004098]">
+                    </td>
+                    <td class="p-2.5">
+                        <input type="number" step="0.01" id="cfg-prev-${m.index}" value="${m.lastReading}" 
+                            class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-sm text-right font-mono focus:outline-none focus:border-[#004098]">
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        function renderEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = authorizedEmployees.map((emp, idx) => {
+                const isMainAdmin = emp.id === '9921';
+                return `
+                    <tr class="hover:bg-blue-50/40">
+                        <td class="p-3 font-bold text-[#004098]">
+                            ${emp.id}
+                            ${isMainAdmin ? '<span class="ml-1.5 text-[10px] bg-blue-100 text-[#004098] px-1.5 py-0.5 rounded font-bold">Admin</span>' : ''}
+                        </td>
+                        <td class="p-3 text-slate-700 font-medium">${emp.name}</td>
+                        <td class="p-3 text-center">
+                            ${isMainAdmin 
+                                ? '<span class="text-xs text-slate-400">สิทธิ์หลัก</span>' 
+                                : `<button onclick="removeEmployee(${idx})" class="text-red-500 hover:text-red-700 hover:bg-red-50 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors"><i class="fa-solid fa-trash-can mr-1"></i>ลบ</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function addEmployee() {
+            if (!isUserAdmin()) {
+                showToast('ไม่มีสิทธิ์เพิ่มรายชื่อพนักงาน', 'error');
+                return;
+            }
+            const idInput = document.getElementById('newEmpId');
+            const nameInput = document.getElementById('newEmpName');
+            const idVal = idInput.value.trim().toUpperCase();
+            const nameVal = nameInput.value.trim();
+
+            if (!idVal || !nameVal) {
+                showToast('กรุณากรอกทั้งรหัสพนักงานและชื่อ-นามสกุล', 'error');
+                return;
+            }
+
+            if (authorizedEmployees.some(e => e.id.toUpperCase() === idVal)) {
+                showToast('รหัสพนักงานนี้มีอยู่ในระบบแล้ว', 'error');
+                return;
+            }
+
+            authorizedEmployees.push({ id: idVal, name: nameVal });
+            idInput.value = '';
+            nameInput.value = '';
+            renderEmployeeTable();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+            showToast(`เพิ่มรหัสพนักงาน ${idVal} เรียบร้อยแล้ว`, 'success');
+        }
+
+        function removeEmployee(idx) {
+            if (!isUserAdmin()) {
+                showToast('ไม่มีสิทธิ์ลบรายชื่อพนักงาน', 'error');
+                return;
+            }
+            if (authorizedEmployees[idx].id === '9921') {
+                showToast('ไม่สามารถลบรหัส Admin หลัก (9921) ได้', 'error');
+                return;
+            }
+            if (authorizedEmployees.length <= 1) {
+                showToast('ต้องมีรหัสพนักงานในระบบอย่างน้อย 1 รายการ', 'error');
+                return;
+            }
+            const removed = authorizedEmployees[idx];
+            authorizedEmployees.splice(idx, 1);
+            renderEmployeeTable();
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+            showToast(`ลบรหัสพนักงาน ${removed.id} แล้ว`, 'success');
+        }
+
+        function filterSettingsTable() {
+            renderSettingsTable();
+        }
+
+        function saveAllSettings() {
+            if (!isUserAdmin()) {
+                showToast('สงวนสิทธิ์เฉพาะรหัส 9921 เท่านั้น', 'error');
+                return;
+            }
+            meters.forEach(m => {
+                const activeEl = document.getElementById(`cfg-active-${m.index}`);
+                const nameEl = document.getElementById(`cfg-name-${m.index}`);
+                const unitEl = document.getElementById(`cfg-unit-${m.index}`);
+                const ctEl = document.getElementById(`cfg-ct-${m.index}`);
+                const specEl = document.getElementById(`cfg-spec-${m.index}`);
+                const prevEl = document.getElementById(`cfg-prev-${m.index}`);
+
+                if (activeEl) {
+                    m.isActive = activeEl.checked;
+                }
+
+                if (nameEl && ctEl && specEl && prevEl) {
+                    const newName = nameEl.value.trim();
+                    const newUnit = unitEl ? unitEl.value : m.unit;
+                    const newCt = parseFloat(ctEl.value);
+                    const newSpec = specEl.value.trim();
+                    const newPrev = parseFloat(prevEl.value);
+
+                    if (newName) m.name = newName;
+                    if (newUnit) m.unit = newUnit;
+                    if (!isNaN(newCt) && newCt > 0) m.ctRatio = newCt;
+                    m.ctSpec = newSpec || '-';
+                    if (!isNaN(newPrev) && newPrev >= 0) m.lastReading = newPrev;
+
+                    if (m.isRecorded && m.recordedValue !== null) {
+                        m.recordedNet = (m.recordedValue - m.lastReading) * m.ctRatio;
+                    }
+                }
+            });
+
+            updateProgress();
+            renderMeterList();
+            selectMeter(currentIndex);
+            if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+            closeSettingsModal();
+            showToast('บันทึกการตั้งค่าทั้งหมดเรียบร้อยแล้ว', 'success');
+        }
+
+        // Export Meters Configuration to Excel (CSV)
+        function exportMetersCSV() {
+            let csvContent = "\uFEFF";
+            csvContent += "สถานะใช้งาน,รหัสจุด,ชื่อจุดติดตั้ง,หน่วยที่ใช้,ตัวคูณ CT,สเปก CT,ค่าครั้งก่อน,สถานะการจด,ค่าที่จดครั้งนี้,ค่าสุทธิ\n";
+
+            meters.forEach(m => {
+                const activeStatus = m.isActive !== false ? "เปิดใช้งาน" : "ปิดใช้งาน";
+                const status = m.isRecorded ? "จดแล้ว" : "ยังไม่จด";
+                const recVal = m.recordedValue !== null ? m.recordedValue : "";
+                const recNet = m.recordedNet !== null ? m.recordedNet : "";
+                csvContent += `"${activeStatus}","${m.id}","${m.name}","${m.unit}",${m.ctRatio},"${m.ctSpec}",${m.lastReading},"${status}",${recVal},${recNet}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `TORAY_Meters_Master_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('ส่งออกไฟล์ Excel ข้อมูลมิเตอร์เรียบร้อยแล้ว', 'success');
+        }
+
+        // Export Authorized Employees to Excel (CSV)
+        function exportEmployeesCSV() {
+            let csvContent = "\uFEFF";
+            csvContent += "ลำดับ,รหัสพนักงาน,ชื่อ-นามสกุล,สิทธิ์การใช้งาน\n";
+
+            authorizedEmployees.forEach((emp, i) => {
+                const role = (emp.id === '9921' || emp.isAdmin) ? "Admin Program" : "ผู้ใช้งานทั่วไป";
+                csvContent += `${i + 1},"${emp.id}","${emp.name}","${role}"\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `TORAY_Users_List_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('ส่งออกไฟล์ Excel บัญชีผู้ใช้เรียบร้อยแล้ว', 'success');
+        }
+
+        function exportConfigJSON() {
+            const backupData = {
+                version: '2.0',
+                exportedAt: new Date().toISOString(),
+                units: availableUnits,
+                meters: meters.map(m => ({
+                    id: m.id,
+                    name: m.name,
+                    unit: m.unit,
+                    ctRatio: m.ctRatio,
+                    ctSpec: m.ctSpec,
+                    lastReading: m.lastReading,
+                    isActive: m.isActive !== false,
+                    isRecorded: m.isRecorded,
+                    recordedValue: m.recordedValue,
+                    recordedNet: m.recordedNet,
+                    recordedDate: m.recordedDate,
+                    recordedTime: m.recordedTime,
+                    recordedBy: m.recordedBy
+                })),
+                employees: authorizedEmployees,
+                historyLogs: historyLogs
+            };
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `TORAY_Full_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('ดาวน์โหลดไฟล์สำรองข้อมูลทั้งหมด (Full Backup) เรียบร้อยแล้ว', 'success');
+        }
+
+        function importConfigJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    const meterList = Array.isArray(imported) ? imported : imported.meters;
+
+                    if (!Array.isArray(meterList)) throw new Error('Invalid format');
+
+                    if (imported.units && Array.isArray(imported.units)) {
+                        availableUnits = imported.units;
+                        renderUnitTags();
+                    }
+
+                    meterList.forEach(item => {
+                        const target = meters.find(m => m.id === item.id);
+                        if (target) {
+                            if (typeof item.isActive === 'boolean') target.isActive = item.isActive;
+                            if (item.name) target.name = item.name;
+                            if (item.unit) target.unit = item.unit;
+                            if (!isNaN(parseFloat(item.ctRatio))) target.ctRatio = parseFloat(item.ctRatio);
+                            if (item.ctSpec) target.ctSpec = item.ctSpec;
+                            if (!isNaN(parseFloat(item.lastReading))) target.lastReading = parseFloat(item.lastReading);
+                            
+                            // Restore recorded status if present in backup
+                            if (typeof item.isRecorded === 'boolean') {
+                                target.isRecorded = item.isRecorded;
+                                target.recordedValue = item.recordedValue ?? null;
+                                target.recordedNet = item.recordedNet ?? null;
+                                target.recordedDate = item.recordedDate ?? null;
+                                target.recordedTime = item.recordedTime ?? null;
+                                target.recordedBy = item.recordedBy ?? null;
+                            }
+                        }
+                    });
+
+                    if (imported.employees && Array.isArray(imported.employees)) {
+                        authorizedEmployees = imported.employees;
+                        // Ensure main admin 9921 always exists
+                        if (!authorizedEmployees.some(emp => emp.id === '9921')) {
+                            authorizedEmployees.unshift({ id: '9921', name: 'ผู้ดูแลระบบ (Admin Program)', isAdmin: true });
+                        }
+                        renderEmployeeTable();
+                    }
+
+                    if (imported.historyLogs && Array.isArray(imported.historyLogs)) {
+                        historyLogs = imported.historyLogs;
+                        // Refresh history table if modal is currently open
+                        if (!document.getElementById('historyModal').classList.contains('hidden')) {
+                            openHistoryModal();
+                        }
+                    }
+
+                    updateProgress();
+                    updateBackupSummary();
+                    renderSettingsTable();
+                    renderMeterList();
+                    selectMeter(currentIndex);
+                    if (typeof window.syncStateToCloud === 'function') window.syncStateToCloud();
+                    showToast('กู้คืนข้อมูลจากไฟล์ Backup สำเร็จครบถ้วน!', 'success');
+                } catch (err) {
+                    showToast('ไฟล์ตั้งค่าไม่ถูกต้อง กรุณาตรวจสอบไฟล์ JSON', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // History Modal Functions
+        function openHistoryModal() {
+            const tbody = document.getElementById('historyTableBody');
+            if (historyLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-400">ยังไม่มีข้อมูลการบันทึกในรอบนี้</td></tr>`;
+            } else {
+                tbody.innerHTML = historyLogs.map(log => `
+                    <tr class="hover:bg-blue-50/40">
+                        <td class="p-3 font-medium text-slate-700 whitespace-nowrap">${log.displayDate}</td>
+                        <td class="p-3 text-slate-500 text-xs">${log.timestamp}</td>
+                        <td class="p-3 font-bold text-[#004098]">${log.meterId}</td>
+                        <td class="p-3 text-slate-700">${log.meterName}</td>
+                        <td class="p-3 text-right font-mono text-slate-600">${log.prevReading.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                        <td class="p-3 text-right font-mono font-semibold text-[#004098]">${log.currReading.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                        <td class="p-3 text-center"><span class="bg-blue-50 text-[#004098] border border-blue-100 px-2 py-0.5 rounded text-xs font-bold">×${log.ctRatio}</span></td>
+                        <td class="p-3 text-right font-mono font-bold text-[#004098]">${log.netUnits.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                        <td class="p-3 text-center"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-semibold">${log.unit || 'kWh'}</span></td>
+                        <td class="p-3 text-slate-700 font-medium">${log.recordedBy}</td>
+                    </tr>
+                `).join('');
+            }
+            document.getElementById('historyModal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        // Export to CSV (Excel compatible with UTF-8 BOM)
+        function exportCSV() {
+            if (historyLogs.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับส่งออก กรุณาบันทึกข้อมูลก่อน', 'error');
+                return;
+            }
+
+            let csvContent = "\uFEFF";
+            csvContent += "วันที่บันทึก,เวลาที่ส่ง,รหัสจุด,ชื่อจุดติดตั้ง,ค่าครั้งก่อน,ค่าครั้งนี้,ตัวคูณ CT,ค่าสุทธิ,หน่วย,ผู้จัดบันทึก\n";
+
+            historyLogs.forEach(log => {
+                csvContent += `"${log.displayDate}","${log.timestamp}","${log.meterId}","${log.meterName}",${log.prevReading},${log.currReading},${log.ctRatio},${log.netUnits},"${log.unit || 'kWh'}","${log.recordedBy}"\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            const selectedDate = document.getElementById('recordDateInput').value || new Date().toISOString().slice(0,10);
+            link.setAttribute("download", `TORAY_Energy_Log_${selectedDate}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว', 'success');
+        }
+
+        // Toast Helper
+        let toastTimeout;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastMessage');
+
+            text.textContent = msg;
+            if (type === 'error') {
+                toast.className = "fixed bottom-5 right-5 transform transition-all duration-300 z-50 bg-red-600 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium";
+                icon.className = 'fa-solid fa-circle-xmark text-red-100 text-lg';
+            } else {
+                toast.className = "fixed bottom-5 right-5 transform transition-all duration-300 z-50 bg-[#004098] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-blue-400/30";
+                icon.className = 'fa-solid fa-circle-check text-blue-200 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Keyboard Enter Key Support on Input
+        document.getElementById('currentInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('saveBtn').disabled) {
+                saveReading();
+            }
+        });
+
+        // Start App
+        window.onload = function() {
+            initApp();
+            document.getElementById('empIdInput').focus();
+        };
+    </script>
+</body>
+</html>
