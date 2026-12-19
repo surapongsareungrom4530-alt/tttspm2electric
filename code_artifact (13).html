@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า | Electrical Department Link Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: IBM Plex Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0F2942',
+                            deep: '#1E3A8A',
+                            blue: '#2563EB',
+                            sky: '#0EA5E9',
+                            bg: '#F1F5F9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Thai', sans-serif;
+            background-color: #F1F5F9;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(15, 41, 66, 0.08), 0 8px 10px -6px rgba(15, 41, 66, 0.04);
+            border-color: #93C5FD;
+        }
+        .header-pattern {
+            background-image: radial-gradient(rgba(14, 165, 233, 0.15) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Announcement Banner (Editable from Admin) -->
+    <div id="announcement-banner" class="bg-brand-sky text-white text-sm py-2 px-4 hidden">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center font-medium">
+            <span id="banner-icon" class="shrink-0"></span>
+            <span id="banner-text">กำลังโหลดประกาศ...</span>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-br from-brand-navy via-[#133256] to-brand-deep text-white shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 header-pattern opacity-40 pointer-events-none"></div>
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-brand-sky rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-start sm:items-center gap-3.5 sm:gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-brand-sky to-brand-blue flex items-center justify-center shadow-lg shadow-blue-900/50 shrink-0 border border-white/20" id="header-logo-icon"></div>
+                    <div>
+                        <h1 id="site-title" class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white leading-tight">
+                            ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า
+                        </h1>
+                        <p id="site-subtitle" class="text-blue-200 text-xs sm:text-sm mt-0.5 font-light">
+                            Electrical Department Link Hub — เข้าถึงระบบงานสำคัญได้ในที่เดียว
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Date/Time & Admin Button -->
+                <div class="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t border-white/10 md:border-none">
+                    <div class="text-left md:text-right">
+                        <div id="live-date" class="text-xs sm:text-sm text-blue-100 font-medium"></div>
+                        <div id="live-time" class="text-xs text-sky-300 font-mono tracking-wider"></div>
+                    </div>
+                    <button onclick="openAdminModal()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 active:bg-white/25 text-white border border-white/20 rounded-xl px-3.5 py-2.5 text-sm font-medium transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0">
+                        <span id="admin-btn-icon" class="text-sky-300"></span>
+                        <span id="admin-btn-label">จัดการหลังบ้าน</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <!-- Sync Status Indicator -->
+        <div class="flex items-center justify-between text-xs text-slate-500 -mb-3">
+            <div class="flex items-center gap-1.5">
+                <span id="storage-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="storage-label">กำลังเชื่อมต่อฐานข้อมูล...</span>
+            </div>
+            <div id="total-links-count" class="font-medium text-slate-600">ทั้งหมด 0 รายการ</div>
+        </div>
+
+        <!-- Pinned / Frequent Links Section -->
+        <section id="pinned-section" class="hidden">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="p-1.5 rounded-lg bg-amber-100 text-amber-600" id="pinned-header-icon"></div>
+                <h2 class="text-base sm:text-lg font-bold text-brand-navy">ลิงก์ที่ใช้บ่อย / ปักหมุด</h2>
+            </div>
+            <div id="pinned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- Search & Category Filter Bar -->
+        <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-3 sm:space-y-4">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400" id="search-icon-slot"></div>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="ค้นหาชื่อระบบ, รายละเอียด, URL หรือหมวดหมู่ (เช่น จดหน่วย, ลา, อะไหล่)..." 
+                    class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue transition"
+                    oninput="handleSearch()"
+                >
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="ล้างคำค้นหา"></button>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </section>
+
+        <!-- Links Grid -->
+        <section>
+            <div id="links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-14 text-center">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400" id="empty-state-icon"></div>
+                <h3 class="text-lg font-bold text-slate-700">ไม่พบลิงก์ที่ค้นหา</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">ลองเปลี่ยนคำค้นหา หรือเลือกดูในหมวดหมู่ "ทั้งหมด" เพื่อดูรายการระบบงานที่มี</p>
+                <button onclick="resetFilters()" class="mt-5 inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition cursor-pointer">
+                    <span id="reset-filter-icon"></span>
+                    ล้างการค้นหาและตัวกรอง
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© <span id="footer-year"></span> แผนกไฟฟ้า (Electrical Department) — พัฒนาเพื่อความสะดวกรวดเร็วในการทำงาน</p>
+            <p>รองรับการใช้งานบน มือถือ, iPad และ PC Desktop</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Multi-User Admin Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0" id="login-lock-icon"></div>
+                    <div>
+                        <h3 class="text-lg font-bold text-brand-navy">เข้าสู่ระบบหลังบ้าน</h3>
+                        <p class="text-xs text-slate-500">รองรับผู้ดูแลระบบหลัก (admin) และผู้ช่วยจัดการ</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer" id="login-close-icon"></button>
+            </div>
+
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-username" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        ชื่อผู้ใช้ (Username)
+                        <span class="text-xs text-slate-400 font-normal">(เว้นว่างได้หากเข้าด้วยรหัส admin หลัก)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="login-username" 
+                        autocomplete="username"
+                        placeholder="admin หรือชื่อผู้ใช้ผู้ช่วย" 
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue"
+                    >
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">รหัสผ่าน / PIN</label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            id="login-password" 
+                            autocomplete="current-password"
+                            placeholder="กรอกรหัสผ่านหรือ PIN" 
+                            class="w-full px-4 py-3 pr-11 bg-slate-50 border border-slate-300 rounded-xl text-base font-medium tracking-wider focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue"
+                            required
+                        >
+                        <button type="button" onclick="toggleInputPassword('login-password', 'login-eye-btn')" id="login-eye-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="แสดง/ซ่อนรหัส"></button>
+                    </div>
+                    <p id="login-error-msg" class="hidden text-xs text-red-600 mt-2 flex items-center gap-1.5 font-medium bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-50 transition cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white font-medium text-sm transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <span id="login-submit-icon"></span>
+                        เข้าสู่ระบบ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Admin Dashboard Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-slate-50 rounded-2xl shadow-2xl max-w-6xl w-full max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
+            <!-- Admin Header with Current User Bar -->
+            <div class="bg-brand-navy text-white px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-brand-sky/20 border border-brand-sky/40 flex items-center justify-center shrink-0 text-sky-300" id="admin-header-icon"></div>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-lg font-bold leading-tight truncate">ระบบจัดการหลังบ้าน (Admin Dashboard)</h3>
+                        <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-blue-200">
+                            <span id="current-user-display" class="font-semibold text-white"></span>
+                            <span id="current-user-role-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200 border border-sky-400/30"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 shrink-0">
+                    <button onclick="logoutAdmin()" class="flex items-center gap-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-100 border border-red-400/30 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+                        <span id="logout-icon"></span>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                    <button onclick="closeAdminModal()" class="text-slate-300 hover:text-white p-2 rounded-xl hover:bg-white/10 transition cursor-pointer" id="admin-close-icon"></button>
+                </div>
+            </div>
+
+            <!-- Admin Tabs (Scrollable on Mobile) -->
+            <div class="bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0" id="admin-tabs-bar">
+                <button onclick="switchAdminTab('links')" id="tab-btn-links" class="admin-tab-btn px-3.5 py-3 text-sm font-semibold border-b-2 border-brand-blue text-brand-blue whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('categories')" id="tab-btn-categories" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('users')" id="tab-btn-users" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('logs')" id="tab-btn-logs" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('backup')" id="tab-btn-backup" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+            </div>
+
+            <!-- Admin Body -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                
+                <!-- TAB 1: LINKS MANAGEMENT -->
+                <div id="admin-tab-links" class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-base font-bold text-brand-navy">รายการลิงก์ทั้งหมด (<span id="admin-links-count">0</span>)</h4>
+                            <p id="admin-links-scope-note" class="text-xs text-slate-500 mt-0.5"></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="admin-link-filter-cat" onchange="renderAdminLinksList()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                <option value="all">ทุกหมวดหมู่</option>
+                            </select>
+                            <button onclick="openLinkForm()" class="bg-brand-blue hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <span id="add-link-btn-icon"></span> เพิ่ม Link ใหม่
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Link Form -->
+                    <div id="link-form-container" class="hidden bg-white rounded-2xl p-4 sm:p-5 border-2 border-brand-blue/30 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h5 id="link-form-title" class="font-bold text-brand-navy flex items-center gap-2"></h5>
+                            <button onclick="closeLinkForm()" class="text-slate-400 hover:text-slate-600 cursor-pointer" id="link-form-close-icon"></button>
+                        </div>
+
+                        <form id="link-form" onsubmit="saveLinkForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="hidden" id="form-link-id">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อระบบ / ลิงก์ <span class="text-red-500">*</span></label>
+                                <input type="text" id="form-link-title" required placeholder="เช่น ระบบจดหน่วยไฟฟ้าประจำวัน" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">URL ปลายทาง (http:// หรือ https://) <span class="text-red-500">*</span></label>
+                                <input type="url" id="form-link-url" required placeholder="https://example.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่ <span class="text-red-500">*</span></label>
+                                <select id="form-link-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none"></select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ไอคอน</label>
+                                    <select id="form-link-icon" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <option value="zap">⚡ สายฟ้า (ไฟฟ้า)</option>
+                                        <option value="gauge">⏱ มิเตอร์ / จดหน่วย</option>
+                                        <option value="activity">📈 กราฟ / โหลด</option>
+                                        <option value="calendar">📅 ปฏิทิน / วันลา</option>
+                                        <option value="file-text">📄 เอกสาร / แบบฟอร์ม</option>
+                                        <option value="package">📦 กล่องอะไหล่</option>
+                                        <option value="wrench">🔧 ประแจ / ซ่อมบำรุง</option>
+                                        <option value="shield">🛡 ความปลอดภัย</option>
+                                        <option value="clock">🕒 ตารางเวร / เวลา</option>
+                                        <option value="database">🗄 ฐานข้อมูล / สต็อก</option>
+                                        <option value="check-square">✅ ตรวจสอบ / PR-PO</option>
+                                        <option value="globe">🌐 เว็บไซต์ทั่วไป</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ป้ายสถานะ</label>
+                                    <select id="form-link-status" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <option value="normal">ใช้งานปกติ</option>
+                                        <option value="urgent">ด่วน / สำคัญ</option>
+                                        <option value="sample">ตัวอย่าง (แก้ไขได้)</option>
+                                        <option value="maintenance">ปิดปรับปรุง</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้น</label>
+                                <textarea id="form-link-desc" rows="2" placeholder="อธิบายสั้นๆ ว่าลิงก์นี้ใช้ทำอะไร..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none"></textarea>
+                            </div>
+                            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="form-link-pinned" class="w-4 h-4 rounded text-brand-blue focus:ring-brand-blue border-slate-300">
+                                    <span class="text-sm font-medium text-slate-700">ปักหมุดด้านบน (แนะนำ / ใช้บ่อย)</span>
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="closeLinkForm()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-medium shadow-sm cursor-pointer">บันทึกข้อมูล</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="admin-links-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- TAB 2: CATEGORIES MANAGEMENT -->
+                <div id="admin-tab-categories" class="hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-brand-navy mb-3">เพิ่ม / แก้ไขหมวดหมู่</h4>
+                        <form id="category-form" onsubmit="saveCategoryForm(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <input type="hidden" id="form-cat-id">
+                            <input type="text" id="form-cat-name" required placeholder="ชื่อหมวดหมู่ เช่น งานซ่อมบำรุง, รายงานประจำเดือน" class="sm:col-span-6 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <select id="form-cat-icon" class="sm:col-span-3 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                <option value="folder">📁 โฟลเดอร์</option>
+                                <option value="gauge">⏱ การจดหน่วย</option>
+                                <option value="calendar">📅 วันลา</option>
+                                <option value="package">📦 อะไหล่</option>
+                                <option value="file-text">📄 เอกสาร</option>
+                                <option value="wrench">🔧 ซ่อมบำรุง</option>
+                                <option value="zap">⚡ ไฟฟ้า</option>
+                            </select>
+                            <div class="sm:col-span-3 flex gap-2">
+                                <button type="submit" id="cat-submit-btn" class="flex-1 bg-brand-blue hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">เพิ่มหมวด</button>
+                                <button type="button" id="cat-cancel-edit-btn" onclick="resetCategoryForm()" class="hidden px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                            หมวดหมู่ที่มีอยู่ (สามารถแก้ไขชื่อ เรียงลำดับ หรือย้ายลิงก์ก่อนลบได้)
+                        </div>
+                        <div id="admin-categories-list" class="divide-y divide-slate-100"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: USERS MANAGEMENT (NEW) -->
+                <div id="admin-tab-users" class="hidden space-y-5">
+                    <div class="bg-blue-50 border border-blue-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 rounded-xl bg-blue-100 text-brand-blue shrink-0" id="user-tip-icon"></div>
+                            <div class="text-xs sm:text-sm text-brand-navy">
+                                <p class="font-bold">คำแนะนำด้านความปลอดภัย</p>
+                                <p class="text-slate-600 mt-0.5">รหัสผ่านทุกบัญชีถูกเก็บแบบเข้ารหัส (SHA-256 Hash) แนะนำให้เปลี่ยนรหัสผ่านเริ่มต้นของ <span class="font-mono font-semibold">admin</span> และกำหนดรหัสผ่านที่แตกต่างกันสำหรับผู้ช่วยแต่ละคน</p>
+                            </div>
+                        </div>
+                        <button onclick="openUserForm()" class="bg-brand-blue hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                            <span id="add-user-btn-icon"></span> เพิ่มผู้ช่วยผู้ดูแล
+                        </button>
+                    </div>
+
+                    <!-- User Add/Edit Form -->
+                    <div id="user-form-container" class="hidden bg-white rounded-2xl p-4 sm:p-6 border-2 border-brand-blue/30 shadow-sm space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h5 id="user-form-title" class="font-bold text-brand-navy text-base flex items-center gap-2"></h5>
+                            <button onclick="closeUserForm()" class="text-slate-400 hover:text-slate-600 cursor-pointer" id="user-form-close-icon"></button>
+                        </div>
+
+                        <form id="user-form" onsubmit="saveUserForm(event)" class="space-y-5">
+                            <input type="hidden" id="form-user-id">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล / ชื่อที่แสดง <span class="text-red-500">*</span></label>
+                                    <input type="text" id="form-user-display" required placeholder="เช่น สมชาย ใจดี (ช่างไฟอาวุโส)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username) สำหรับล็อกอิน <span class="text-red-500">*</span></label>
+                                    <input type="text" id="form-user-username" required placeholder="เช่น somchai (ภาษาอังกฤษ/ตัวเลข)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                        รหัสผ่าน / PIN <span id="form-user-pass-req" class="text-red-500">*</span>
+                                    </label>
+                                    <div class="relative">
+                                        <input type="password" id="form-user-password" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <button type="button" onclick="toggleInputPassword('form-user-password', 'user-pass-eye')" id="user-pass-eye" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"></button>
+                                    </div>
+                                    <p id="form-user-pass-hint" class="hidden text-[11px] text-slate-500 mt-1">เว้นว่างไว้หากไม่ต้องการเปลี่ยนรหัสผ่านเดิม</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">บทบาท (Role Preset)</label>
+                                    <select id="form-user-role" onchange="applyRolePreset()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <option value="editor">ผู้ช่วยจัดการลิงก์ (Editor)</option>
+                                        <option value="coadmin">ผู้ดูแลระบบร่วม (Co-Admin)</option>
+                                        <option value="custom">กำหนดสิทธิ์เอง (Custom)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Permissions Checkboxes -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2.5">
+                                <label class="block text-xs font-bold text-brand-navy uppercase tracking-wide">สิทธิ์การใช้งานรายข้อ (Permissions)</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-sm">
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-links" onchange="markRoleCustomIfNeeded()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">จัดการลิงก์ <span class="block text-[11px] text-slate-400">เพิ่ม/แก้ไข/ลบ/ปักหมุด</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-categories" onchange="markRoleCustomIfNeeded()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">จัดการหมวดหมู่ <span class="block text-[11px] text-slate-400">เพิ่ม/แก้ไข/ลบ/เรียง</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-settings" onchange="markRoleCustomIfNeeded()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">ตั้งค่าหน้าเว็บ <span class="block text-[11px] text-slate-400">ชื่อเว็บ/แบนเนอร์ประกาศ</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-backup" onchange="markRoleCustomIfNeeded()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">สำรอง/นำเข้าข้อมูล <span class="block text-[11px] text-slate-400">Export / Import JSON</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-users" onchange="markRoleCustomIfNeeded()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">จัดการผู้ช่วยและดู Log <span class="block text-[11px] text-slate-400">ห้ามแก้/ลบ Super Admin</span></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Category Scope -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                                <label class="block text-xs font-bold text-brand-navy uppercase tracking-wide">ขอบเขตหมวดหมู่ที่ดูแล (Category Scope)</label>
+                                <div class="flex flex-wrap gap-4 text-sm">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="cat-scope-mode" value="all" checked onchange="toggleScopeCheckboxes()" class="text-brand-blue focus:ring-brand-blue">
+                                        <span>ดูแลได้ทุกหมวดหมู่</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="cat-scope-mode" value="specific" onchange="toggleScopeCheckboxes()" class="text-brand-blue focus:ring-brand-blue">
+                                        <span>ระบุเฉพาะบางหมวดหมู่</span>
+                                    </label>
+                                </div>
+                                <div id="scope-categories-box" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1"></div>
+                            </div>
+
+                            <!-- Status & Buttons -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs font-semibold text-slate-700">สถานะบัญชี:</span>
+                                    <select id="form-user-status" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium">
+                                        <option value="active">เปิดใช้งาน (Active)</option>
+                                        <option value="suspended">ระงับชั่วคราว (Suspended)</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="closeUserForm()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer">บันทึกผู้ใช้งาน</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Super Admin Card + Helper Users List -->
+                    <div id="admin-users-list" class="space-y-3"></div>
+                </div>
+
+                <!-- TAB 4: ACTIVITY LOG (NEW) -->
+                <div id="admin-tab-logs" class="hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="log-filter-user" onchange="renderLogsList()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm">
+                                <option value="all">ผู้ใช้งานทั้งหมด</option>
+                            </select>
+                            <select id="log-filter-action" onchange="renderLogsList()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm">
+                                <option value="all">ทุกประเภทการกระทำ</option>
+                                <option value="link">จัดการลิงก์</option>
+                                <option value="category">จัดการหมวดหมู่</option>
+                                <option value="user">จัดการผู้ใช้งาน</option>
+                                <option value="settings">ตั้งค่าเว็บ</option>
+                                <option value="backup">สำรอง/นำเข้า</option>
+                                <option value="auth">เข้า/ออกระบบ</option>
+                            </select>
+                        </div>
+                        <button id="clear-logs-btn" onclick="confirmClearLogs()" class="hidden text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium transition cursor-pointer">ล้างประวัติทั้งหมด</button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div id="admin-logs-list" class="divide-y divide-slate-100 max-h-[55vh] overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: SITE SETTINGS -->
+                <div id="admin-tab-settings" class="hidden space-y-5">
+                    <form onsubmit="saveSiteSettings(event)" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                        <h4 class="font-bold text-brand-navy border-b border-slate-100 pb-2">ตั้งค่าหน้าเว็บและแบนเนอร์ประกาศ</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเว็บไซต์ / แผนก</label>
+                            <input type="text" id="setting-title" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้นใต้ชื่อเว็บ</label>
+                            <input type="text" id="setting-subtitle" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
+                                <input type="checkbox" id="setting-banner-enabled" class="rounded text-brand-blue focus:ring-brand-blue">
+                                เปิดแสดงแบนเนอร์ประกาศด้านบนสุด
+                            </label>
+                            <input type="text" id="setting-announcement" placeholder="ข้อความประกาศข่าวสาร..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        </div>
+                        <div class="pt-1 flex justify-end">
+                            <button type="submit" class="bg-brand-blue hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-sm cursor-pointer">บันทึกการตั้งค่า</button>
+                        </div>
+                    </form>
+
+                    <!-- Super Admin Password Change (Super Admin Only) -->
+                    <form id="super-admin-pass-form" onsubmit="changeSuperAdminPassword(event)" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-sm space-y-4">
+                        <h4 class="font-bold text-brand-navy border-b border-slate-100 pb-2">เปลี่ยนรหัสผ่านผู้ดูแลระบบหลัก (admin)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเดิม <span class="text-red-500">*</span></label>
+                                <input type="password" id="sa-old-pass" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว) <span class="text-red-500">*</span></label>
+                                <input type="password" id="sa-new-pass" required minlength="4" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-sm cursor-pointer">บันทึกรหัสผ่าน admin ใหม่</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB 6: BACKUP / IMPORT -->
+                <div id="admin-tab-backup" class="hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                        <h4 class="font-bold text-brand-navy border-b border-slate-100 pb-2">ส่งออกและนำเข้าข้อมูล (JSON Backup)</h4>
+                        <div class="space-y-2 text-sm text-slate-700">
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="export-include-users" class="rounded text-brand-blue focus:ring-brand-blue">
+                                รวมข้อมูลผู้ช่วยผู้ดูแล (รหัสผ่านถูกเข้ารหัส Hash)
+                            </label>
+                            <br>
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="export-include-logs" class="rounded text-brand-blue focus:ring-brand-blue">
+                                รวมประวัติการทำงาน (Activity Log)
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <button type="button" onclick="exportDataJSON()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition cursor-pointer">ส่งออกข้อมูล (Export JSON)</button>
+                            <label class="px-4 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue font-medium text-sm transition cursor-pointer text-center">
+                                นำเข้าข้อมูล (Import JSON)
+                                <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                            </label>
+                            <button type="button" id="reset-default-btn" onclick="confirmResetDefault()" class="px-4 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium text-sm transition cursor-pointer">รีเซ็ตข้อมูลเริ่มต้น</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Move Category Links Modal -->
+    <div id="move-cat-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 space-y-4">
+            <h3 class="text-lg font-bold text-brand-navy">หมวดหมู่นี้มีลิงก์ค้างอยู่</h3>
+            <p id="move-cat-msg" class="text-sm text-slate-600"></p>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ย้ายลิงก์ทั้งหมดไปที่หมวดหมู่:</label>
+                <select id="move-cat-target" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+            </div>
+            <div class="flex gap-2.5">
+                <button onclick="closeMoveCatModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium cursor-pointer">ยกเลิก</button>
+                <button onclick="confirmMoveAndDeleteCategory()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium cursor-pointer">ย้ายและลบหมวด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Custom Confirm Dialog -->
+    <div id="confirm-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-100">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3" id="confirm-icon"></div>
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-800">ยืนยันการดำเนินการ</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mt-1.5 mb-5">คุณแน่ใจหรือไม่?</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                <button id="confirm-ok-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-medium text-sm shadow-sm cursor-pointer">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==================== INLINE SVG ICON LIBRARY ====================
+        const ICONS = {
+            zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+            gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+            activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+            calendar: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+            'file-text': '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>',
+            package: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+            wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+            shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+            'shield-check': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+            clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+            'check-square': '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+            globe: '<circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+            link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+            folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>',
+            pin: '<line x1="12" x2="12" y1="17" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>',
+            search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+            'x-circle': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+            x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>',
+            copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+            lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+            eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+            'eye-off': '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+            'log-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
+            'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+            settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+            plus: '<line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>',
+            pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+            'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+            'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+            'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+            users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+            megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+            'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+            'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
+            'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+            info: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/>',
+            'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+            'user-x': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+        };
+
+        function svg(name, cls = "w-5 h-5") {
+            const path = ICONS[name] || ICONS.link;
+            return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+        }
+
+        // ==================== PASSWORD HASHING (SHA-256 + FALLBACK) ====================
+        async function hashPassword(str) {
+            const salt = "elec-hub-v2-salt::";
+            const input = salt + String(str);
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const msgBuffer = new TextEncoder().encode(input);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    return "sha256:" + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {}
+            // Fallback deterministic hash for non-HTTPS/sandboxed environments
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < input.length; i++) {
+                const ch = input.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return "fb:" + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+        }
+
+        // ==================== DEFAULT SEED DATA ====================
+        const LOCAL_STORAGE_KEY = "electrical_hub_multiuser_v2";
+        const MAX_LOGS = 150;
+
+        const DEFAULT_DATA = {
+            settings: {
+                title: "ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า",
+                subtitle: "Electrical Department Link Hub — เข้าถึงระบบงานสำคัญได้ในที่เดียว",
+                bannerEnabled: true,
+                announcement: "แจ้งเตือน: กรุณาบันทึกผลการจดหน่วยไฟฟ้าประจำวันก่อนเวลา 10:00 น. (แก้ไขข้อความนี้ได้ในหลังบ้าน)"
+            },
+            superAdmin: {
+                id: "super-admin",
+                username: "admin",
+                displayName: "ผู้ดูแลระบบหลัก (Super Admin)",
+                passwordHash: "", // Computed on init from "9921"
+                lastLoginAt: null
+            },
+            users: [], // No default helper accounts with hardcoded passwords for security
+            logs: [],
+            categories: [
+                { id: "meter", name: "การจดหน่วย", icon: "gauge" },
+                { id: "leave", name: "ประวัติวันลา", icon: "calendar" },
+                { id: "parts", name: "สถานะซื้ออะไหล่", icon: "package" },
+                { id: "docs", name: "เอกสารและอื่นๆ", icon: "file-text" }
+            ],
+            links: [
+                { id: "l-1", title: "ระบบจดหน่วยไฟฟ้าประจำวัน", url: "https://forms.gle/example-meter-daily", categoryId: "meter", description: "แบบฟอร์มบันทึกค่าหน่วยไฟฟ้าหลักและหน่วยย่อยประจำวัน (Daily Meter Reading)", icon: "gauge", status: "sample", pinned: true, order: 1, updatedBy: "admin" },
+                { id: "l-2", title: "ตารางบันทึกค่า kWh และโหลดหม้อแปลง", url: "https://docs.google.com/spreadsheets/d/example-kwh", categoryId: "meter", description: "ดูข้อมูลสถิติการใช้ไฟฟ้า ค่า Peak Demand และโหลดหม้อแปลงประจำเดือน", icon: "activity", status: "sample", pinned: false, order: 2, updatedBy: "admin" },
+                { id: "l-3", title: "ตรวจสอบสิทธิและประวัติวันลาพนักงาน", url: "https://example.com/hr-leave-history", categoryId: "leave", description: "เช็คยอดวันลาพักร้อน ลากิจ ลาป่วยคงเหลือ และประวัติการลาย้อนหลัง", icon: "calendar", status: "sample", pinned: true, order: 3, updatedBy: "admin" },
+                { id: "l-4", title: "แบบฟอร์มขออนุมัติลางานออนไลน์", url: "https://forms.gle/example-leave-request", categoryId: "leave", description: "ยื่นใบลาออนไลน์พร้อมแนบเอกสารรับรองแพทย์ให้หัวหน้าแผนกอนุมัติ", icon: "file-text", status: "sample", pinned: false, order: 4, updatedBy: "admin" },
+                { id: "l-5", title: "ติดตามสถานะใบขอซื้ออะไหล่ (PR/PO)", url: "https://docs.google.com/spreadsheets/d/example-pr-po", categoryId: "parts", description: "ตรวจสอบสถานะการอนุมัติใบขอซื้อ กำหนดส่งของ และเลขที่ PO อะไหล่ไฟฟ้า", icon: "check-square", status: "sample", pinned: true, order: 5, updatedBy: "admin" },
+                { id: "l-6", title: "ระบบเช็คสต็อกอะไหล่ไฟฟ้าคงเหลือ", url: "https://example.com/spare-parts-stock", categoryId: "parts", description: "ค้นหารหัสอะไหล่ เบรกเกอร์ สายไฟ เซนเซอร์ และจำนวนคงเหลือในคลัง", icon: "package", status: "sample", pinned: false, order: 6, updatedBy: "admin" },
+                { id: "l-7", title: "คู่มือความปลอดภัยทางไฟฟ้า (Safety & SOP)", url: "https://drive.google.com/drive/folders/example-sop", categoryId: "docs", description: "รวมขั้นตอนการทำงานอย่างปลอดภัย (SOP), LOTO และคู่มืออุปกรณ์ไฟฟ้า", icon: "shield", status: "sample", pinned: false, order: 7, updatedBy: "admin" },
+                { id: "l-8", title: "ตารางเวรปฏิบัติงานประจำเดือน", url: "https://docs.google.com/spreadsheets/d/example-shift", categoryId: "docs", description: "ตรวจสอบตารางเข้ากะ เวรหยุดนักขัตฤกษ์ และเบอร์ติดต่อฉุกเฉินทีมช่าง", icon: "clock", status: "sample", pinned: false, order: 8, updatedBy: "admin" }
+            ]
+        };
+
+        // ==================== APP STATE ====================
+        let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let activeCategory = "all";
+        let searchQuery = "";
+        let currentUser = null; // { id, username, displayName, isSuperAdmin, role, permissions, categoryScope }
+        let confirmCallback = null;
+        let pendingDeleteCatId = null;
+
+        // Firebase State
+        let db = null, auth = null, dataDocRef = null, usingFirestore = false;
+
+        // ==================== INITIALIZATION ====================
+        function hydrateStaticIcons() {
+            document.getElementById("banner-icon").innerHTML = svg("megaphone", "w-4 h-4");
+            document.getElementById("header-logo-icon").innerHTML = svg("zap", "w-7 h-7 sm:w-8 sm:h-8 text-white");
+            document.getElementById("admin-btn-icon").innerHTML = svg("shield-check", "w-4 h-4");
+            document.getElementById("pinned-header-icon").innerHTML = svg("pin", "w-4 h-4");
+            document.getElementById("search-icon-slot").innerHTML = svg("search", "w-5 h-5");
+            document.getElementById("clear-search-btn").innerHTML = svg("x-circle", "w-5 h-5");
+            document.getElementById("empty-state-icon").innerHTML = svg("search", "w-8 h-8");
+            document.getElementById("reset-filter-icon").innerHTML = svg("rotate-ccw", "w-4 h-4");
+            document.getElementById("login-lock-icon").innerHTML = svg("lock", "w-5 h-5");
+            document.getElementById("login-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("login-eye-btn").innerHTML = svg("eye", "w-5 h-5");
+            document.getElementById("login-submit-icon").innerHTML = svg("log-in", "w-4 h-4");
+            document.getElementById("admin-header-icon").innerHTML = svg("settings", "w-5 h-5");
+            document.getElementById("logout-icon").innerHTML = svg("log-out", "w-4 h-4");
+            document.getElementById("admin-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("tab-btn-links").innerHTML = `${svg("link", "w-4 h-4")} จัดการลิงก์`;
+            document.getElementById("tab-btn-categories").innerHTML = `${svg("folder", "w-4 h-4")} หมวดหมู่`;
+            document.getElementById("tab-btn-users").innerHTML = `${svg("users", "w-4 h-4")} จัดการผู้ใช้งาน`;
+            document.getElementById("tab-btn-logs").innerHTML = `${svg("history", "w-4 h-4")} ประวัติการทำงาน`;
+            document.getElementById("tab-btn-settings").innerHTML = `${svg("settings", "w-4 h-4")} ตั้งค่าหน้าเว็บ`;
+            document.getElementById("tab-btn-backup").innerHTML = `${svg("database", "w-4 h-4")} สำรอง/นำเข้า`;
+            document.getElementById("add-link-btn-icon").innerHTML = svg("plus", "w-4 h-4");
+            document.getElementById("link-form-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("user-tip-icon").innerHTML = svg("shield", "w-5 h-5");
+            document.getElementById("add-user-btn-icon").innerHTML = svg("plus", "w-4 h-4");
+            document.getElementById("user-form-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("user-pass-eye").innerHTML = svg("eye", "w-4 h-4");
+            document.getElementById("confirm-icon").innerHTML = svg("alert-triangle", "w-6 h-6");
+        }
+
+        async function initApp() {
+            hydrateStaticIcons();
+            updateClock();
+            setInterval(updateClock, 1000);
+            document.getElementById("footer-year").textContent = new Date().getFullYear() + 543;
+
+            const defaultHash = await hashPassword("9921");
+            appData.superAdmin.passwordHash = defaultHash;
+
+            // Load localStorage fallback first
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.links && parsed.categories) {
+                        appData = { ...appData, ...parsed };
+                        if (!appData.superAdmin?.passwordHash) appData.superAdmin.passwordHash = defaultHash;
+                        if (!Array.isArray(appData.users)) appData.users = [];
+                        if (!Array.isArray(appData.logs)) appData.logs = [];
+                    }
+                }
+            } catch (e) {}
+
+            renderAll();
+
+            // Attempt Firebase Firestore Connection
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'electrical-hub-default';
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    dataDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'hub_state', 'main_config_v2');
+                    usingFirestore = true;
+                    updateStorageIndicator(true, "ซิงก์ออนไลน์ (Firebase)");
+
+                    onSnapshot(dataDocRef, (snapshot) => {
+                        if (snapshot.exists()) {
+                            const remote = snapshot.data();
+                            if (remote && remote.links && remote.categories) {
+                                appData = {
+                                    ...DEFAULT_DATA,
+                                    ...remote,
+                                    superAdmin: { ...DEFAULT_DATA.superAdmin, ...(remote.superAdmin || {}) },
+                                    users: Array.isArray(remote.users) ? remote.users : [],
+                                    logs: Array.isArray(remote.logs) ? remote.logs : []
+                                };
+                                if (!appData.superAdmin.passwordHash) appData.superAdmin.passwordHash = defaultHash;
+                                renderAll();
+                                if (currentUser) renderAdminViews();
+                            }
+                        } else {
+                            setDoc(dataDocRef, appData).catch(console.error);
+                        }
+                    }, () => {
+                        usingFirestore = false;
+                        updateStorageIndicator(false, "โหมดในเครื่อง (Local Storage)");
+                    });
+                } else {
+                    updateStorageIndicator(false, "โหมดในเครื่อง (Local Storage)");
+                }
+            } catch (err) {
+                usingFirestore = false;
+                updateStorageIndicator(false, "โหมดในเครื่อง (Local Storage)");
+            }
+        }
+
+        function updateStorageIndicator(online, text) {
+            const dot = document.getElementById("storage-dot");
+            const label = document.getElementById("storage-label");
+            if (dot && label) {
+                dot.className = online ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-sky-500";
+                label.textContent = text;
+            }
+        }
+
+        async function persistData() {
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+            if (usingFirestore && dataDocRef && auth?.currentUser) {
+                try {
+                    await setDoc(dataDocRef, appData);
+                } catch (e) {
+                    showToast("บันทึกออนไลน์ไม่สำเร็จ เก็บข้อมูลไว้ในเครื่องแล้ว", "error");
+                }
+            }
+            renderAll();
+            if (currentUser) renderAdminViews();
+        }
+
+        function addLog(actionType, detail) {
+            if (!Array.isArray(appData.logs)) appData.logs = [];
+            appData.logs.unshift({
+                id: "log-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                timestamp: new Date().toISOString(),
+                username: currentUser ? currentUser.username : "system",
+                displayName: currentUser ? currentUser.displayName : "ระบบ",
+                roleLabel: currentUser ? getRoleLabel(currentUser.role, currentUser.isSuperAdmin) : "ระบบ",
+                actionType, // link, category, user, settings, backup, auth
+                detail
+            });
+            if (appData.logs.length > MAX_LOGS) appData.logs = appData.logs.slice(0, MAX_LOGS);
+        }
+
+        // ==================== PERMISSION HELPERS ====================
+        function hasPerm(permKey) {
+            if (!currentUser) return false;
+            if (currentUser.isSuperAdmin) return true;
+            return !!(currentUser.permissions && currentUser.permissions[permKey]);
+        }
+
+        function canManageCategory(catId) {
+            if (!hasPerm("links")) return false;
+            if (currentUser.isSuperAdmin) return true;
+            if (!currentUser.categoryScope || currentUser.categoryScope.mode === "all") return true;
+            return (currentUser.categoryScope.ids || []).includes(catId);
+        }
+
+        function getRoleLabel(role, isSuperAdmin = false) {
+            if (isSuperAdmin || role === "superadmin") return "ผู้ดูแลระบบหลัก (Super Admin)";
+            if (role === "coadmin") return "ผู้ดูแลระบบร่วม (Co-Admin)";
+            if (role === "editor") return "ผู้ช่วยจัดการลิงก์ (Editor)";
+            return "กำหนดสิทธิ์เอง (Custom)";
+        }
+
+        // ==================== CLOCK ====================
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("live-date").textContent = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById("live-time").textContent = `เวลา ${now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} น.`;
+        }
+
+        // ==================== PUBLIC RENDER ====================
+        function renderAll() {
+            document.getElementById("site-title").textContent = appData.settings.title || "ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า";
+            document.getElementById("site-subtitle").textContent = appData.settings.subtitle || "";
+            
+            const banner = document.getElementById("announcement-banner");
+            if (appData.settings.bannerEnabled && (appData.settings.announcement || "").trim() !== "") {
+                document.getElementById("banner-text").textContent = appData.settings.announcement;
+                banner.classList.remove("hidden");
+            } else {
+                banner.classList.add("hidden");
+            }
+
+            renderCategories();
+            renderPinnedLinks();
+            renderLinksGrid();
+        }
+
+        function getCategoryName(catId) {
+            const cat = appData.categories.find(c => c.id === catId);
+            return cat ? cat.name : "ทั่วไป";
+        }
+
+        function renderCategories() {
+            const container = document.getElementById("category-tabs");
+            const allCount = appData.links.length;
+            document.getElementById("total-links-count").textContent = `ทั้งหมด ${allCount} รายการ`;
+
+            let html = `<button onclick="selectCategory('all')" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 shrink-0 cursor-pointer ${activeCategory === 'all' ? 'bg-brand-navy text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}"><span>ทั้งหมด</span><span class="px-2 py-0.5 rounded-full text-xs ${activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${allCount}</span></button>`;
+
+            appData.categories.forEach(cat => {
+                const count = appData.links.filter(l => l.categoryId === cat.id).length;
+                const isActive = activeCategory === cat.id;
+                html += `<button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 shrink-0 cursor-pointer ${isActive ? 'bg-brand-blue text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${svg(cat.icon || 'folder', 'w-4 h-4')}<span>${escapeHtml(cat.name)}</span><span class="px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span></button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'urgent') return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-50 text-red-600 border border-red-100">ด่วน/สำคัญ</span>`;
+            if (status === 'sample') return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70">ตัวอย่าง</span>`;
+            if (status === 'maintenance') return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">ปิดปรับปรุง</span>`;
+            return '';
+        }
+
+        function sanitizeUrl(url) {
+            try {
+                const p = new URL(url);
+                if (p.protocol === "http:" || p.protocol === "https:") return p.href;
+            } catch (e) {}
+            return "#";
+        }
+
+        function renderPinnedLinks() {
+            const section = document.getElementById("pinned-section");
+            const grid = document.getElementById("pinned-grid");
+            const pinned = [...appData.links].filter(l => l.pinned).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            if (pinned.length === 0 || searchQuery !== "" || activeCategory !== "all") {
+                section.classList.add("hidden");
+                return;
+            }
+            section.classList.remove("hidden");
+            grid.innerHTML = pinned.map(link => `
+                <a href="${sanitizeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-white to-blue-50/40 rounded-2xl p-4 border border-blue-200/80 shadow-sm card-hover flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition">${svg(link.icon || 'zap', 'w-5 h-5')}</div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-bold text-brand-navy truncate group-hover:text-brand-blue transition">${escapeHtml(link.title)}</h3>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(getCategoryName(link.categoryId))}</p>
+                    </div>
+                    <span class="text-slate-400 group-hover:text-brand-blue shrink-0">${svg('external-link', 'w-4 h-4')}</span>
+                </a>
+            `).join("");
+        }
+
+        function renderLinksGrid() {
+            const grid = document.getElementById("links-grid");
+            const emptyState = document.getElementById("empty-state");
+            let filtered = [...appData.links].sort((a, b) => (a.order || 0) - (b.order || 0));
+            if (activeCategory !== "all") filtered = filtered.filter(l => l.categoryId === activeCategory);
+            if (searchQuery.trim() !== "") {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(l =>
+                    (l.title || "").toLowerCase().includes(q) ||
+                    (l.description || "").toLowerCase().includes(q) ||
+                    (l.url || "").toLowerCase().includes(q) ||
+                    getCategoryName(l.categoryId).toLowerCase().includes(q)
+                );
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+            grid.innerHTML = filtered.map(link => {
+                const isMaint = link.status === 'maintenance';
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover flex flex-col justify-between h-full">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-xl ${isMaint ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-blue-50 text-brand-blue border-blue-100'} flex items-center justify-center shrink-0 border">${svg(link.icon || 'link', 'w-5 h-5')}</div>
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    ${link.pinned ? `<span title="ปักหมุด" class="p-1 rounded-md bg-amber-50 text-amber-500 border border-amber-100">${svg('pin', 'w-3.5 h-3.5')}</span>` : ''}
+                                    ${getStatusBadge(link.status)}
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold text-brand-sky uppercase tracking-wide">${escapeHtml(getCategoryName(link.categoryId))}</span>
+                            <h3 class="text-base font-bold text-brand-navy leading-snug mt-0.5 mb-1.5">${escapeHtml(link.title)}</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(link.description || 'ไม่มีคำอธิบายเพิ่มเติม')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pt-3.5 border-t border-slate-100">
+                            <a href="${sanitizeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${isMaint ? 'bg-slate-100 text-slate-400 pointer-events-none' : 'bg-brand-blue hover:bg-blue-700 text-white shadow-sm'}">
+                                <span>เปิดใช้งาน</span>${svg('external-link', 'w-4 h-4')}
+                            </a>
+                            <button onclick="copyLinkUrl('${escapeHtml(link.url)}')" title="คัดลอกลิงก์" class="p-2.5 rounded-xl border border-slate-200 text-slate-500 hover:text-brand-blue hover:bg-blue-50 hover:border-blue-200 transition cursor-pointer shrink-0">${svg('copy', 'w-4 h-4')}</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ==================== PUBLIC ACTIONS ====================
+        window.selectCategory = (catId) => { activeCategory = catId; renderAll(); };
+        window.handleSearch = () => {
+            searchQuery = document.getElementById("search-input").value;
+            document.getElementById("clear-search-btn").classList.toggle("hidden", !searchQuery);
+            renderPinnedLinks(); renderLinksGrid();
+        };
+        window.clearSearch = () => {
+            document.getElementById("search-input").value = "";
+            searchQuery = "";
+            document.getElementById("clear-search-btn").classList.add("hidden");
+            renderPinnedLinks(); renderLinksGrid();
+        };
+        window.resetFilters = () => { activeCategory = "all"; clearSearch(); renderAll(); };
+        window.copyLinkUrl = (url) => {
+            const ta = document.createElement("textarea");
+            ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); showToast("คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว", "success"); }
+            catch (e) { showToast("ไม่สามารถคัดลอกลิงก์ได้", "error"); }
+            document.body.removeChild(ta);
+        };
+
+        // ==================== AUTHENTICATION ====================
+        window.openAdminModal = () => {
+            if (currentUser) {
+                document.getElementById("admin-modal").classList.remove("hidden");
+                setupAdminUIForRole();
+                renderAdminViews();
+            } else {
+                document.getElementById("login-username").value = "";
+                document.getElementById("login-password").value = "";
+                document.getElementById("login-error-msg").classList.add("hidden");
+                document.getElementById("login-modal").classList.remove("hidden");
+                setTimeout(() => document.getElementById("login-password").focus(), 100);
+            }
+        };
+        window.closeLoginModal = () => document.getElementById("login-modal").classList.add("hidden");
+
+        window.toggleInputPassword = (inputId, btnId) => {
+            const inp = document.getElementById(inputId);
+            const btn = document.getElementById(btnId);
+            if (inp.type === "password") { inp.type = "text"; btn.innerHTML = svg("eye-off", "w-4 h-4"); }
+            else { inp.type = "password"; btn.innerHTML = svg("eye", "w-4 h-4"); }
+        };
+
+        window.submitAdminLogin = async (e) => {
+            e.preventDefault();
+            const rawUser = document.getElementById("login-username").value.trim().toLowerCase();
+            const rawPass = document.getElementById("login-password").value;
+            const errEl = document.getElementById("login-error-msg");
+            const showErr = (msg) => { errEl.textContent = msg; errEl.classList.remove("hidden"); };
+
+            const passHash = await hashPassword(rawPass);
+
+            // Super Admin Login (username empty or 'admin')
+            if (rawUser === "" || rawUser === "admin") {
+                if (passHash === appData.superAdmin.passwordHash) {
+                    appData.superAdmin.lastLoginAt = new Date().toISOString();
+                    currentUser = {
+                        id: "super-admin",
+                        username: "admin",
+                        displayName: appData.superAdmin.displayName || "ผู้ดูแลระบบหลัก",
+                        isSuperAdmin: true,
+                        role: "superadmin",
+                        permissions: { links: true, categories: true, settings: true, backup: true, users: true },
+                        categoryScope: { mode: "all", ids: [] }
+                    };
+                    addLog("auth", "เข้าสู่ระบบหลังบ้าน (Super Admin)");
+                    await persistData();
+                    closeLoginModal();
+                    document.getElementById("admin-modal").classList.remove("hidden");
+                    document.getElementById("admin-btn-label").textContent = "หลังบ้าน (admin)";
+                    setupAdminUIForRole();
+                    showToast("เข้าสู่ระบบในฐานะผู้ดูแลระบบหลักสำเร็จ", "success");
+                    return;
+                }
+                return showErr("รหัสผ่านผู้ดูแลระบบหลักไม่ถูกต้อง");
+            }
+
+            // Helper User Login
+            const helper = (appData.users || []).find(u => (u.username || "").toLowerCase() === rawUser);
+            if (!helper) return showErr("ไม่พบชื่อผู้ใช้งานนี้ในระบบ");
+            if (helper.status === "suspended") return showErr("บัญชีนี้ถูกระงับการใช้งานชั่วคราว กรุณาติดต่อผู้ดูแลระบบหลัก");
+            if (helper.passwordHash !== passHash) return showErr("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
+
+            helper.lastLoginAt = new Date().toISOString();
+            currentUser = {
+                id: helper.id,
+                username: helper.username,
+                displayName: helper.displayName,
+                isSuperAdmin: false,
+                role: helper.role || "editor",
+                permissions: helper.permissions || {},
+                categoryScope: helper.categoryScope || { mode: "all", ids: [] }
+            };
+            addLog("auth", `เข้าสู่ระบบหลังบ้าน (${helper.username})`);
+            await persistData();
+            closeLoginModal();
+            document.getElementById("admin-modal").classList.remove("hidden");
+            document.getElementById("admin-btn-label").textContent = `หลังบ้าน (${helper.username})`;
+            setupAdminUIForRole();
+            showToast(`ยินดีต้อนรับ ${helper.displayName}`, "success");
+        };
+
+        window.closeAdminModal = () => {
+            document.getElementById("admin-modal").classList.add("hidden");
+            closeLinkForm(); closeUserForm();
+        };
+
+        window.logoutAdmin = async () => {
+            if (currentUser) {
+                addLog("auth", `ออกจากระบบ (${currentUser.username})`);
+                await persistData();
+            }
+            currentUser = null;
+            document.getElementById("admin-btn-label").textContent = "จัดการหลังบ้าน";
+            closeAdminModal();
+            showToast("ออกจากระบบหลังบ้านแล้ว", "info");
+        };
+
+        function setupAdminUIForRole() {
+            document.getElementById("current-user-display").textContent = `${currentUser.displayName} (@${currentUser.username})`;
+            document.getElementById("current-user-role-badge").textContent = getRoleLabel(currentUser.role, currentUser.isSuperAdmin);
+
+            const tabRules = {
+                links: hasPerm("links"),
+                categories: hasPerm("categories"),
+                users: hasPerm("users"),
+                logs: hasPerm("users"),
+                settings: hasPerm("settings"),
+                backup: hasPerm("backup")
+            };
+
+            let firstAllowed = null;
+            Object.entries(tabRules).forEach(([tab, allowed]) => {
+                const btn = document.getElementById(`tab-btn-${tab}`);
+                btn.classList.toggle("hidden", !allowed);
+                if (allowed && !firstAllowed) firstAllowed = tab;
+            });
+
+            document.getElementById("super-admin-pass-form").classList.toggle("hidden", !currentUser.isSuperAdmin);
+            document.getElementById("clear-logs-btn").classList.toggle("hidden", !currentUser.isSuperAdmin);
+            document.getElementById("reset-default-btn").classList.toggle("hidden", !currentUser.isSuperAdmin);
+
+            if (firstAllowed) switchAdminTab(firstAllowed);
+        }
+
+        window.switchAdminTab = (tabName) => {
+            ["links", "categories", "users", "logs", "settings", "backup"].forEach(t => {
+                document.getElementById(`admin-tab-${t}`).classList.add("hidden");
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove("border-brand-blue", "text-brand-blue", "font-semibold");
+                btn.classList.add("border-transparent", "text-slate-500", "font-medium");
+            });
+            document.getElementById(`admin-tab-${tabName}`).classList.remove("hidden");
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add("border-brand-blue", "text-brand-blue", "font-semibold");
+            activeBtn.classList.remove("border-transparent", "text-slate-500", "font-medium");
+            renderAdminViews();
+        };
+
+        function renderAdminViews() {
+            if (hasPerm("links")) renderAdminLinksList();
+            if (hasPerm("categories")) renderAdminCategoriesList();
+            if (hasPerm("users")) { renderAdminUsersList(); renderLogsList(); }
+            if (hasPerm("settings")) {
+                document.getElementById("setting-title").value = appData.settings.title || "";
+                document.getElementById("setting-subtitle").value = appData.settings.subtitle || "";
+                document.getElementById("setting-announcement").value = appData.settings.announcement || "";
+                document.getElementById("setting-banner-enabled").checked = !!appData.settings.bannerEnabled;
+            }
+        }
+
+        // ==================== TAB 1: LINKS CRUD (SCOPED) ====================
+        function renderAdminLinksList() {
+            const filterSel = document.getElementById("admin-link-filter-cat");
+            const prevFilter = filterSel.value || "all";
+            filterSel.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` + appData.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+            filterSel.value = prevFilter;
+
+            const scopeNote = document.getElementById("admin-links-scope-note");
+            if (!currentUser.isSuperAdmin && currentUser.categoryScope?.mode === "specific") {
+                const names = (currentUser.categoryScope.ids || []).map(getCategoryName).join(", ");
+                scopeNote.textContent = `ขอบเขตที่คุณดูแลได้: ${names || 'ยังไม่ได้กำหนด'}`;
+            } else {
+                scopeNote.textContent = "คุณมีสิทธิ์จัดการลิงก์ได้ทุกหมวดหมู่";
+            }
+
+            let sorted = [...appData.links].sort((a, b) => (a.order || 0) - (b.order || 0));
+            if (prevFilter !== "all") sorted = sorted.filter(l => l.categoryId === prevFilter);
+            document.getElementById("admin-links-count").textContent = sorted.length;
+
+            const list = document.getElementById("admin-links-list");
+            if (sorted.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-xl p-8 text-center text-slate-400 text-sm border border-dashed border-slate-300">ไม่มีรายการลิงก์ในตัวกรองนี้</div>`;
+                return;
+            }
+
+            list.innerHTML = sorted.map((link, idx) => {
+                const allowed = canManageCategory(link.categoryId);
+                return `
+                    <div class="bg-white rounded-xl p-3.5 border ${allowed ? 'border-slate-200' : 'border-slate-200/60 bg-slate-50/70'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">${svg(link.icon || 'link', 'w-5 h-5')}</div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-bold text-sm text-brand-navy truncate">${escapeHtml(link.title)}</span>
+                                    ${link.pinned ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">ปักหมุด</span>` : ''}
+                                    ${getStatusBadge(link.status)}
+                                    ${!allowed ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-medium inline-flex items-center gap-1">${svg('lock', 'w-3 h-3')} นอกขอบเขต</span>` : ''}
+                                </div>
+                                <div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(getCategoryName(link.categoryId))} • แก้ไขล่าสุดโดย: <span class="font-medium text-slate-700">${escapeHtml(link.updatedBy || 'admin')}</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-1.5 shrink-0 border-t sm:border-none pt-2 sm:pt-0 border-slate-100">
+                            ${allowed ? `
+                                <button onclick="moveLink('${link.id}', -1)" ${idx === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-up', 'w-4 h-4')}</button>
+                                <button onclick="moveLink('${link.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''} title="เลื่อนลง" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-down', 'w-4 h-4')}</button>
+                                <button onclick="togglePinLink('${link.id}')" title="ปักหมุด" class="p-2 rounded-lg ${link.pinned ? 'bg-amber-50 text-amber-600' : 'text-slate-400 hover:bg-slate-100'} cursor-pointer">${svg('pin', 'w-4 h-4')}</button>
+                                <button onclick="editLink('${link.id}')" title="แก้ไข" class="p-2 rounded-lg bg-blue-50 text-brand-blue hover:bg-blue-100 cursor-pointer">${svg('pencil', 'w-4 h-4')}</button>
+                                <button onclick="confirmDeleteLink('${link.id}')" title="ลบ" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer">${svg('trash-2', 'w-4 h-4')}</button>
+                            ` : `<span class="text-xs text-slate-400 px-2">ดูได้อย่างเดียว</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.openLinkForm = (linkObj = null) => {
+            const allowedCats = appData.categories.filter(c => canManageCategory(c.id));
+            if (allowedCats.length === 0) return showToast("คุณไม่มีสิทธิ์จัดการหมวดหมู่ใดเลย", "error");
+
+            document.getElementById("form-link-category").innerHTML = allowedCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+            const container = document.getElementById("link-form-container");
+            if (linkObj) {
+                if (!canManageCategory(linkObj.categoryId)) return showToast("ลิงก์นี้อยู่นอกขอบเขตหมวดหมู่ที่คุณดูแล", "error");
+                document.getElementById("link-form-title").textContent = "แก้ไขลิงก์";
+                document.getElementById("form-link-id").value = linkObj.id;
+                document.getElementById("form-link-title").value = linkObj.title;
+                document.getElementById("form-link-url").value = linkObj.url;
+                document.getElementById("form-link-category").value = linkObj.categoryId;
+                document.getElementById("form-link-icon").value = linkObj.icon || "zap";
+                document.getElementById("form-link-status").value = linkObj.status || "normal";
+                document.getElementById("form-link-desc").value = linkObj.description || "";
+                document.getElementById("form-link-pinned").checked = !!linkObj.pinned;
+            } else {
+                document.getElementById("link-form-title").textContent = "เพิ่มลิงก์ใหม่";
+                document.getElementById("link-form").reset();
+                document.getElementById("form-link-id").value = "";
+            }
+            container.classList.remove("hidden");
+            container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        window.closeLinkForm = () => document.getElementById("link-form-container").classList.add("hidden");
+
+        window.saveLinkForm = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("form-link-id").value;
+            const title = document.getElementById("form-link-title").value.trim();
+            const url = document.getElementById("form-link-url").value.trim();
+            const categoryId = document.getElementById("form-link-category").value;
+            const icon = document.getElementById("form-link-icon").value;
+            const status = document.getElementById("form-link-status").value;
+            const description = document.getElementById("form-link-desc").value.trim();
+            const pinned = document.getElementById("form-link-pinned").checked;
+
+            if (!/^https?:\/\//i.test(url)) return showToast("URL ต้องขึ้นต้นด้วย http:// หรือ https://", "error");
+            if (!canManageCategory(categoryId)) return showToast("คุณไม่มีสิทธิ์จัดการหมวดหมู่นี้", "error");
+
+            if (id) {
+                const idx = appData.links.findIndex(l => l.id === id);
+                if (idx !== -1) {
+                    appData.links[idx] = { ...appData.links[idx], title, url, categoryId, icon, status, description, pinned, updatedBy: currentUser.username };
+                    addLog("link", `แก้ไขลิงก์ "${title}"`);
+                    showToast("แก้ไขลิงก์เรียบร้อยแล้ว", "success");
+                }
+            } else {
+                const newOrder = appData.links.length > 0 ? Math.max(...appData.links.map(l => l.order || 0)) + 1 : 1;
+                appData.links.push({ id: "l-" + Date.now(), title, url, categoryId, icon, status, description, pinned, order: newOrder, updatedBy: currentUser.username });
+                addLog("link", `เพิ่มลิงก์ใหม่ "${title}" ในหมวด ${getCategoryName(categoryId)}`);
+                showToast("เพิ่มลิงก์ใหม่เรียบร้อยแล้ว", "success");
+            }
+            closeLinkForm();
+            await persistData();
+        };
+
+        window.editLink = (id) => { const l = appData.links.find(x => x.id === id); if (l) openLinkForm(l); };
+        window.togglePinLink = async (id) => {
+            const l = appData.links.find(x => x.id === id);
+            if (!l || !canManageCategory(l.categoryId)) return;
+            l.pinned = !l.pinned; l.updatedBy = currentUser.username;
+            addLog("link", `${l.pinned ? 'ปักหมุด' : 'เลิกปักหมุด'}ลิงก์ "${l.title}"`);
+            await persistData();
+        };
+        window.moveLink = async (id, dir) => {
+            const sorted = [...appData.links].sort((a, b) => (a.order || 0) - (b.order || 0));
+            const i = sorted.findIndex(x => x.id === id), t = i + dir;
+            if (t < 0 || t >= sorted.length) return;
+            const tmp = sorted[i].order || i; sorted[i].order = sorted[t].order || t; sorted[t].order = tmp;
+            appData.links = sorted;
+            await persistData();
+        };
+        window.confirmDeleteLink = (id) => {
+            const l = appData.links.find(x => x.id === id);
+            if (!l || !canManageCategory(l.categoryId)) return;
+            openConfirmModal("ยืนยันการลบลิงก์", `ต้องการลบลิงก์ "${l.title}" ใช่หรือไม่?`, async () => {
+                appData.links = appData.links.filter(x => x.id !== id);
+                addLog("link", `ลบลิงก์ "${l.title}"`);
+                showToast("ลบลิงก์เรียบร้อยแล้ว", "success");
+                await persistData();
+            });
+        };
+
+        // ==================== TAB 2: CATEGORIES CRUD ====================
+        function renderAdminCategoriesList() {
+            const list = document.getElementById("admin-categories-list");
+            list.innerHTML = appData.categories.map((cat, idx) => {
+                const count = appData.links.filter(l => l.categoryId === cat.id).length;
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-brand-blue shrink-0">${svg(cat.icon || 'folder', 'w-4 h-4')}</span>
+                            <span class="font-medium text-sm text-slate-800 truncate">${escapeHtml(cat.name)}</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${count} ลิงก์</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="moveCategory('${cat.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-up', 'w-4 h-4')}</button>
+                            <button onclick="moveCategory('${cat.id}', 1)" ${idx === appData.categories.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-down', 'w-4 h-4')}</button>
+                            <button onclick="editCategory('${cat.id}')" class="p-1.5 rounded-lg text-brand-blue hover:bg-blue-50 cursor-pointer">${svg('pencil', 'w-4 h-4')}</button>
+                            <button onclick="requestDeleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer">${svg('trash-2', 'w-4 h-4')}</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.saveCategoryForm = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("form-cat-id").value;
+            const name = document.getElementById("form-cat-name").value.trim();
+            const icon = document.getElementById("form-cat-icon").value;
+            if (!name) return;
+
+            if (id) {
+                const c = appData.categories.find(x => x.id === id);
+                if (c) { c.name = name; c.icon = icon; addLog("category", `แก้ไขหมวดหมู่เป็น "${name}"`); }
+                showToast("แก้ไขหมวดหมู่แล้ว", "success");
+            } else {
+                appData.categories.push({ id: "cat-" + Date.now(), name, icon });
+                addLog("category", `เพิ่มหมวดหมู่ "${name}"`);
+                showToast("เพิ่มหมวดหมู่แล้ว", "success");
+            }
+            resetCategoryForm();
+            await persistData();
+        };
+
+        window.editCategory = (id) => {
+            const c = appData.categories.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById("form-cat-id").value = c.id;
+            document.getElementById("form-cat-name").value = c.name;
+            document.getElementById("form-cat-icon").value = c.icon || "folder";
+            document.getElementById("cat-submit-btn").textContent = "บันทึกการแก้ไข";
+            document.getElementById("cat-cancel-edit-btn").classList.remove("hidden");
+        };
+
+        window.resetCategoryForm = () => {
+            document.getElementById("category-form").reset();
+            document.getElementById("form-cat-id").value = "";
+            document.getElementById("cat-submit-btn").textContent = "เพิ่มหมวด";
+            document.getElementById("cat-cancel-edit-btn").classList.add("hidden");
+        };
+
+        window.moveCategory = async (id, dir) => {
+            const i = appData.categories.findIndex(x => x.id === id), t = i + dir;
+            if (t < 0 || t >= appData.categories.length) return;
+            [appData.categories[i], appData.categories[t]] = [appData.categories[t], appData.categories[i]];
+            await persistData();
+        };
+
+        window.requestDeleteCategory = (catId) => {
+            const count = appData.links.filter(l => l.categoryId === catId).length;
+            const cat = appData.categories.find(c => c.id === catId);
+            if (!cat) return;
+            if (appData.categories.length <= 1) return showToast("ต้องมีอย่างน้อย 1 หมวดหมู่ในระบบ", "error");
+
+            if (count > 0) {
+                pendingDeleteCatId = catId;
+                document.getElementById("move-cat-msg").textContent = `หมวด "${cat.name}" มีลิงก์อยู่ ${count} รายการ กรุณาเลือกหมวดหมู่ปลายทางเพื่อย้ายลิงก์ก่อนลบ`;
+                document.getElementById("move-cat-target").innerHTML = appData.categories.filter(c => c.id !== catId).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+                document.getElementById("move-cat-modal").classList.remove("hidden");
+            } else {
+                openConfirmModal("ยืนยันการลบหมวดหมู่", `ต้องการลบหมวดหมู่ "${cat.name}" ใช่หรือไม่?`, async () => {
+                    appData.categories = appData.categories.filter(c => c.id !== catId);
+                    if (activeCategory === catId) activeCategory = "all";
+                    addLog("category", `ลบหมวดหมู่ "${cat.name}"`);
+                    showToast("ลบหมวดหมู่เรียบร้อยแล้ว", "success");
+                    await persistData();
+                });
+            }
+        };
+
+        window.closeMoveCatModal = () => { document.getElementById("move-cat-modal").classList.add("hidden"); pendingDeleteCatId = null; };
+        window.confirmMoveAndDeleteCategory = async () => {
+            const targetId = document.getElementById("move-cat-target").value;
+            if (!pendingDeleteCatId || !targetId) return;
+            const oldCat = appData.categories.find(c => c.id === pendingDeleteCatId);
+            appData.links.forEach(l => { if (l.categoryId === pendingDeleteCatId) l.categoryId = targetId; });
+            appData.categories = appData.categories.filter(c => c.id !== pendingDeleteCatId);
+            if (activeCategory === pendingDeleteCatId) activeCategory = "all";
+            addLog("category", `ลบหมวด "${oldCat?.name}" และย้ายลิงก์ไปยัง "${getCategoryName(targetId)}"`);
+            closeMoveCatModal();
+            showToast("ย้ายลิงก์และลบหมวดหมู่แล้ว", "success");
+            await persistData();
+        };
+
+        // ==================== TAB 3: USERS MANAGEMENT (NEW) ====================
+        function renderAdminUsersList() {
+            const list = document.getElementById("admin-users-list");
+            const sa = appData.superAdmin;
+            const saLastLogin = sa.lastLoginAt ? formatThaiDateTime(sa.lastLoginAt) : "ยังไม่เคยบันทึก";
+
+            let html = `
+                <div class="bg-gradient-to-r from-brand-navy to-[#1A3E63] text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-sky-300">${svg('shield-check', 'w-6 h-6')}</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-base">${escapeHtml(sa.displayName || 'ผู้ดูแลระบบหลัก')}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 font-semibold">Super Admin</span>
+                            </div>
+                            <p class="text-xs text-blue-200 mt-0.5 font-mono">@${escapeHtml(sa.username)} • เข้าสู่ระบบล่าสุด: ${saLastLogin}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-blue-100 bg-white/10 px-3 py-1.5 rounded-xl shrink-0">
+                        ${svg('lock', 'w-3.5 h-3.5')} ล็อกบัญชีหลัก (ลบ/ระงับไม่ได้)
+                    </div>
+                </div>
+            `;
+
+            const users = appData.users || [];
+            if (users.length === 0) {
+                html += `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-10 text-center">
+                        <div class="w-14 h-14 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-3">${svg('users', 'w-7 h-7')}</div>
+                        <h4 class="font-bold text-slate-700">ยังไม่มีผู้ช่วยผู้ดูแล</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-4">คุณสามารถสร้างบัญชีให้หัวหน้ากะหรือทีมช่างช่วยจัดการลิงก์ตามหมวดหมู่ที่รับผิดชอบได้</p>
+                        <button onclick="openUserForm()" class="inline-flex items-center gap-1.5 bg-brand-blue hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
+                            ${svg('plus', 'w-4 h-4')} เพิ่มผู้ช่วยคนแรก
+                        </button>
+                    </div>
+                `;
+            } else {
+                html += users.map(u => {
+                    const isSuspended = u.status === "suspended";
+                    const perms = u.permissions || {};
+                    const permBadges = [
+                        perms.links ? "ลิงก์" : null,
+                        perms.categories ? "หมวดหมู่" : null,
+                        perms.settings ? "ตั้งค่าเว็บ" : null,
+                        perms.backup ? "สำรองข้อมูล" : null,
+                        perms.users ? "จัดการผู้ใช้/Log" : null
+                    ].filter(Boolean).map(lbl => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-blue-50 text-brand-blue border border-blue-100 font-medium">${lbl}</span>`).join("");
+
+                    const scopeText = (!u.categoryScope || u.categoryScope.mode === "all")
+                        ? "ทุกหมวดหมู่"
+                        : ((u.categoryScope.ids || []).map(getCategoryName).join(", ") || "ยังไม่ระบุ");
+
+                    return `
+                        <div class="bg-white rounded-2xl p-4 border ${isSuspended ? 'border-red-200 bg-red-50/20' : 'border-slate-200'} shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-brand-navy text-sm sm:text-base">${escapeHtml(u.displayName)}</span>
+                                    <span class="text-xs font-mono text-slate-500">@${escapeHtml(u.username)}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${getRoleLabel(u.role)}</span>
+                                    ${isSuspended
+                                        ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">ระงับใช้งาน</span>`
+                                        : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ใช้งานปกติ</span>`
+                                    }
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">${permBadges || '<span class="text-xs text-slate-400">ไม่มีสิทธิ์</span>'}</div>
+                                <div class="text-xs text-slate-500">ขอบเขต: <span class="font-medium text-slate-700">${escapeHtml(scopeText)}</span> • ล็อกอินล่าสุด: ${u.lastLoginAt ? formatThaiDateTime(u.lastLoginAt) : 'ยังไม่เคยเข้าสู่ระบบ'}</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0 border-t lg:border-none pt-3 lg:pt-0 border-slate-100">
+                                <button onclick="toggleUserStatus('${u.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isSuspended ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'}">
+                                    ${svg(isSuspended ? 'user-check' : 'user-x', 'w-4 h-4')} ${isSuspended ? 'เปิดใช้งาน' : 'ระงับ'}
+                                </button>
+                                <button onclick="editUser('${u.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-brand-blue hover:bg-blue-100 cursor-pointer">${svg('pencil', 'w-4 h-4')} แก้ไข</button>
+                                <button onclick="confirmDeleteUser('${u.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer">${svg('trash-2', 'w-4 h-4')} ลบ</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+            list.innerHTML = html;
+        }
+
+        function renderScopeCheckboxes(selectedIds = []) {
+            document.getElementById("scope-categories-box").innerHTML = appData.categories.map(c => `
+                <label class="inline-flex items-center gap-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+                    <input type="checkbox" class="scope-cat-cb rounded text-brand-blue" value="${c.id}" ${selectedIds.includes(c.id) ? 'checked' : ''}>
+                    <span class="truncate">${escapeHtml(c.name)}</span>
+                </label>
+            `).join("");
+        }
+
+        window.toggleScopeCheckboxes = () => {
+            const mode = document.querySelector('input[name="cat-scope-mode"]:checked').value;
+            document.getElementById("scope-categories-box").classList.toggle("hidden", mode !== "specific");
+        };
+
+        window.applyRolePreset = () => {
+            const role = document.getElementById("form-user-role").value;
+            if (role === "editor") {
+                document.getElementById("perm-links").checked = true;
+                document.getElementById("perm-categories").checked = true;
+                document.getElementById("perm-settings").checked = false;
+                document.getElementById("perm-backup").checked = false;
+                document.getElementById("perm-users").checked = false;
+            } else if (role === "coadmin") {
+                document.getElementById("perm-links").checked = true;
+                document.getElementById("perm-categories").checked = true;
+                document.getElementById("perm-settings").checked = true;
+                document.getElementById("perm-backup").checked = true;
+                document.getElementById("perm-users").checked = false;
+            }
+        };
+
+        window.markRoleCustomIfNeeded = () => {
+            document.getElementById("form-user-role").value = "custom";
+        };
+
+        window.openUserForm = (u = null) => {
+            const container = document.getElementById("user-form-container");
+            const passInput = document.getElementById("form-user-password");
+            const passHint = document.getElementById("form-user-pass-hint");
+            const passReq = document.getElementById("form-user-pass-req");
+
+            if (u) {
+                document.getElementById("user-form-title").textContent = `แก้ไขผู้ช่วย: @${u.username}`;
+                document.getElementById("form-user-id").value = u.id;
+                document.getElementById("form-user-display").value = u.displayName;
+                document.getElementById("form-user-username").value = u.username;
+                passInput.value = ""; passInput.required = false;
+                passHint.classList.remove("hidden"); passReq.classList.add("hidden");
+                document.getElementById("form-user-role").value = u.role || "custom";
+                document.getElementById("perm-links").checked = !!u.permissions?.links;
+                document.getElementById("perm-categories").checked = !!u.permissions?.categories;
+                document.getElementById("perm-settings").checked = !!u.permissions?.settings;
+                document.getElementById("perm-backup").checked = !!u.permissions?.backup;
+                document.getElementById("perm-users").checked = !!u.permissions?.users;
+                document.getElementById("form-user-status").value = u.status || "active";
+
+                const mode = u.categoryScope?.mode === "specific" ? "specific" : "all";
+                document.querySelector(`input[name="cat-scope-mode"][value="${mode}"]`).checked = true;
+                renderScopeCheckboxes(u.categoryScope?.ids || []);
+                toggleScopeCheckboxes();
+            } else {
+                document.getElementById("user-form-title").textContent = "เพิ่มผู้ช่วยผู้ดูแลใหม่";
+                document.getElementById("user-form").reset();
+                document.getElementById("form-user-id").value = "";
+                passInput.required = true; passHint.classList.add("hidden"); passReq.classList.remove("hidden");
+                document.getElementById("form-user-role").value = "editor";
+                applyRolePreset();
+                document.querySelector('input[name="cat-scope-mode"][value="all"]').checked = true;
+                renderScopeCheckboxes([]);
+                toggleScopeCheckboxes();
+            }
+            container.classList.remove("hidden");
+            container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        window.closeUserForm = () => document.getElementById("user-form-container").classList.add("hidden");
+
+        window.saveUserForm = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("form-user-id").value;
+            const displayName = document.getElementById("form-user-display").value.trim();
+            const username = document.getElementById("form-user-username").value.trim().toLowerCase();
+            const password = document.getElementById("form-user-password").value;
+            const role = document.getElementById("form-user-role").value;
+            const status = document.getElementById("form-user-status").value;
+
+            if (username === "admin") return showToast("ไม่สามารถใช้ชื่อผู้ใช้ 'admin' ซ้ำกับผู้ดูแลระบบหลักได้", "error");
+            if (!/^[a-z0-9._-]+$/i.test(username)) return showToast("Username ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข . _ -", "error");
+
+            const dup = (appData.users || []).find(u => u.username.toLowerCase() === username && u.id !== id);
+            if (dup) return showToast("Username นี้มีอยู่ในระบบแล้ว", "error");
+
+            const permissions = {
+                links: document.getElementById("perm-links").checked,
+                categories: document.getElementById("perm-categories").checked,
+                settings: document.getElementById("perm-settings").checked,
+                backup: document.getElementById("perm-backup").checked,
+                users: document.getElementById("perm-users").checked
+            };
+
+            const scopeMode = document.querySelector('input[name="cat-scope-mode"]:checked').value;
+            const scopeIds = scopeMode === "specific" ? Array.from(document.querySelectorAll(".scope-cat-cb:checked")).map(cb => cb.value) : [];
+
+            if (id) {
+                const idx = appData.users.findIndex(u => u.id === id);
+                if (idx !== -1) {
+                    const updated = { ...appData.users[idx], displayName, username, role, permissions, categoryScope: { mode: scopeMode, ids: scopeIds }, status };
+                    if (password.length > 0) {
+                        if (password.length < 4) return showToast("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error");
+                        updated.passwordHash = await hashPassword(password);
+                        addLog("user", `แก้ไขและรีเซ็ตรหัสผ่านผู้ช่วย @${username}`);
+                    } else {
+                        addLog("user", `แก้ไขสิทธิ์/ข้อมูลผู้ช่วย @${username}`);
+                    }
+                    appData.users[idx] = updated;
+                    showToast("บันทึกข้อมูลผู้ช่วยเรียบร้อยแล้ว", "success");
+                }
+            } else {
+                if (password.length < 4) return showToast("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error");
+                appData.users.push({
+                    id: "u-" + Date.now(),
+                    displayName, username,
+                    passwordHash: await hashPassword(password),
+                    role, permissions,
+                    categoryScope: { mode: scopeMode, ids: scopeIds },
+                    status, lastLoginAt: null
+                });
+                addLog("user", `สร้างบัญชีผู้ช่วยใหม่ "${displayName}" (@${username})`);
+                showToast("เพิ่มผู้ช่วยผู้ดูแลเรียบร้อยแล้ว", "success");
+            }
+            closeUserForm();
+            await persistData();
+        };
+
+        window.editUser = (id) => { const u = (appData.users || []).find(x => x.id === id); if (u) openUserForm(u); };
+        window.toggleUserStatus = async (id) => {
+            const u = (appData.users || []).find(x => x.id === id);
+            if (!u) return;
+            u.status = u.status === "suspended" ? "active" : "suspended";
+            addLog("user", `${u.status === 'suspended' ? 'ระงับ' : 'เปิดใช้งาน'}บัญชีผู้ช่วย @${u.username}`);
+            showToast(u.status === "suspended" ? "ระงับบัญชีแล้ว" : "เปิดใช้งานบัญชีแล้ว", "info");
+            await persistData();
+        };
+        window.confirmDeleteUser = (id) => {
+            const u = (appData.users || []).find(x => x.id === id);
+            if (!u) return;
+            openConfirmModal("ยืนยันการลบผู้ช่วย", `ต้องการลบบัญชี "${u.displayName}" (@${u.username}) ใช่หรือไม่?`, async () => {
+                appData.users = appData.users.filter(x => x.id !== id);
+                addLog("user", `ลบบัญชีผู้ช่วย @${u.username}`);
+                showToast("ลบบัญชีผู้ช่วยแล้ว", "success");
+                await persistData();
+            });
+        };
+
+        // ==================== TAB 4: ACTIVITY LOG ====================
+        function renderLogsList() {
+            const logs = appData.logs || [];
+            const userSel = document.getElementById("log-filter-user");
+            const prevUser = userSel.value || "all";
+            const uniqueUsers = [...new Set(logs.map(l => l.username))];
+            userSel.innerHTML = `<option value="all">ผู้ใช้งานทั้งหมด</option>` + uniqueUsers.map(u => `<option value="${escapeHtml(u)}">@${escapeHtml(u)}</option>`).join("");
+            userSel.value = uniqueUsers.includes(prevUser) ? prevUser : "all";
+
+            const actionFilter = document.getElementById("log-filter-action").value;
+            let filtered = logs;
+            if (userSel.value !== "all") filtered = filtered.filter(l => l.username === userSel.value);
+            if (actionFilter !== "all") filtered = filtered.filter(l => l.actionType === actionFilter);
+
+            const list = document.getElementById("admin-logs-list");
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">ยังไม่มีประวัติการทำงานตามตัวกรองนี้</div>`;
+                return;
+            }
+
+            const badgeMap = {
+                link: { lbl: "ลิงก์", cls: "bg-blue-50 text-brand-blue" },
+                category: { lbl: "หมวดหมู่", cls: "bg-indigo-50 text-indigo-700" },
+                user: { lbl: "ผู้ใช้งาน", cls: "bg-purple-50 text-purple-700" },
+                settings: { lbl: "ตั้งค่า", cls: "bg-amber-50 text-amber-700" },
+                backup: { lbl: "สำรอง/นำเข้า", cls: "bg-emerald-50 text-emerald-700" },
+                auth: { lbl: "เข้า/ออกระบบ", cls: "bg-slate-100 text-slate-600" }
+            };
+
+            list.innerHTML = filtered.map(l => {
+                const b = badgeMap[l.actionType] || badgeMap.auth;
+                return `
+                    <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${b.cls}">${b.lbl}</span>
+                            <div class="min-w-0">
+                                <p class="text-slate-800 font-medium">${escapeHtml(l.detail)}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">โดย <span class="font-semibold">@${escapeHtml(l.username)}</span> (${escapeHtml(l.roleLabel || '')})</p>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-mono shrink-0">${formatThaiDateTime(l.timestamp)}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.confirmClearLogs = () => {
+            if (!currentUser?.isSuperAdmin) return;
+            openConfirmModal("ล้างประวัติการทำงาน", "ต้องการล้างประวัติ Log ทั้งหมดใช่หรือไม่?", async () => {
+                appData.logs = [];
+                showToast("ล้างประวัติการทำงานเรียบร้อยแล้ว", "success");
+                await persistData();
+            });
+        };
+
+        // ==================== TAB 5: SETTINGS & SUPER ADMIN PASSWORD ====================
+        window.saveSiteSettings = async (e) => {
+            e.preventDefault();
+            appData.settings.title = document.getElementById("setting-title").value.trim();
+            appData.settings.subtitle = document.getElementById("setting-subtitle").value.trim();
+            appData.settings.bannerEnabled = document.getElementById("setting-banner-enabled").checked;
+            appData.settings.announcement = document.getElementById("setting-announcement").value.trim();
+            addLog("settings", "อัปเดตการตั้งค่าหน้าเว็บและแบนเนอร์ประกาศ");
+            showToast("บันทึกการตั้งค่าเรียบร้อยแล้ว", "success");
+            await persistData();
+        };
+
+        window.changeSuperAdminPassword = async (e) => {
+            e.preventDefault();
+            if (!currentUser?.isSuperAdmin) return;
+            const oldPass = document.getElementById("sa-old-pass").value;
+            const newPass = document.getElementById("sa-new-pass").value;
+            if (await hashPassword(oldPass) !== appData.superAdmin.passwordHash) return showToast("รหัสผ่านเดิมไม่ถูกต้อง", "error");
+            appData.superAdmin.passwordHash = await hashPassword(newPass);
+            document.getElementById("sa-old-pass").value = "";
+            document.getElementById("sa-new-pass").value = "";
+            addLog("user", "เปลี่ยนรหัสผ่านผู้ดูแลระบบหลัก (admin)");
+            showToast("เปลี่ยนรหัสผ่านผู้ดูแลระบบหลักสำเร็จแล้ว", "success");
+            await persistData();
+        };
+
+        // ==================== TAB 6: BACKUP & IMPORT ====================
+        window.exportDataJSON = () => {
+            const includeUsers = document.getElementById("export-include-users").checked;
+            const includeLogs = document.getElementById("export-include-logs").checked;
+            const payload = {
+                settings: appData.settings,
+                categories: appData.categories,
+                links: appData.links,
+                ...(includeUsers ? { superAdmin: appData.superAdmin, users: appData.users } : {}),
+                ...(includeLogs ? { logs: appData.logs } : {})
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = `electrical-hub-backup-${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            addLog("backup", "ส่งออกไฟล์สำรองข้อมูล JSON");
+            persistData();
+            showToast("ส่งออกไฟล์สำรองข้อมูลเรียบร้อยแล้ว", "success");
+        };
+
+        window.importDataJSON = (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (!parsed.links || !parsed.categories || !parsed.settings) return showToast("โครงสร้างไฟล์ JSON ไม่ถูกต้อง", "error");
+                    openConfirmModal("ยืนยันการนำเข้าข้อมูล", "ข้อมูลลิงก์และหมวดหมู่ปัจจุบันจะถูกแทนที่ด้วยข้อมูลจากไฟล์ ยืนยันหรือไม่?", async () => {
+                        appData.settings = parsed.settings;
+                        appData.categories = parsed.categories;
+                        appData.links = parsed.links;
+                        if (parsed.users) appData.users = parsed.users;
+                        if (parsed.superAdmin?.passwordHash) appData.superAdmin = parsed.superAdmin;
+                        if (parsed.logs) appData.logs = parsed.logs;
+                        addLog("backup", "นำเข้าข้อมูลจากไฟล์ JSON");
+                        showToast("นำเข้าข้อมูลเรียบร้อยแล้ว", "success");
+                        await persistData();
+                    });
+                } catch (err) { showToast("ไม่สามารถอ่านไฟล์ JSON ได้", "error"); }
+            };
+            reader.readAsText(file); e.target.value = "";
+        };
+
+        window.confirmResetDefault = () => {
+            if (!currentUser?.isSuperAdmin) return;
+            openConfirmModal("รีเซ็ตข้อมูลเริ่มต้น", "ลิงก์และหมวดหมู่จะถูกคืนค่าเป็นข้อมูลตัวอย่างเริ่มต้น ยืนยันหรือไม่?", async () => {
+                const keepAdmin = appData.superAdmin;
+                const keepUsers = appData.users;
+                appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                appData.superAdmin = keepAdmin;
+                appData.users = keepUsers;
+                activeCategory = "all";
+                addLog("backup", "รีเซ็ตข้อมูลลิงก์และหมวดหมู่เป็นค่าเริ่มต้น");
+                showToast("รีเซ็ตข้อมูลเรียบร้อยแล้ว", "success");
+                await persistData();
+            });
+        };
+
+        // ==================== UTILITIES ====================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById("confirm-modal").classList.remove("hidden");
+            document.getElementById("confirm-ok-btn").onclick = () => { if (confirmCallback) confirmCallback(); closeConfirmModal(); };
+        }
+        window.closeConfirmModal = () => { document.getElementById("confirm-modal").classList.add("hidden"); confirmCallback = null; };
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const styles = {
+                success: "bg-brand-navy text-white border-emerald-500",
+                error: "bg-red-600 text-white border-red-400",
+                info: "bg-slate-800 text-white border-sky-400"
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `${svg(type === 'error' ? 'alert-triangle' : (type === 'info' ? 'info' : 'check-circle'), 'w-4 h-4 shrink-0')}<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
+            setTimeout(() => { toast.classList.add("opacity-0", "translate-y-2"); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function formatThaiDateTime(iso) {
+            try {
+                const d = new Date(iso);
+                return d.toLocaleString('th-TH', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return "-"; }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        window.addEventListener("load", initApp);
+    </script>
+</body>
+</html>
