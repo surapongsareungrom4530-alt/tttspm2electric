@@ -1,0 +1,3005 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า | Electrical Department Link Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: IBM Plex Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0F2942',
+                            deep: '#1E3A8A',
+                            blue: '#2563EB',
+                            sky: '#0EA5E9',
+                            bg: '#F1F5F9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Thai', sans-serif;
+            background-color: #F1F5F9;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(15, 41, 66, 0.08), 0 8px 10px -6px rgba(15, 41, 66, 0.04);
+            border-color: #93C5FD;
+        }
+        .header-pattern {
+            background-image: radial-gradient(rgba(14, 165, 233, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Announcement Banner (Editable from Admin) -->
+    <div id="announcement-banner" class="bg-brand-sky text-white text-sm py-2 px-4 hidden">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center font-medium">
+            <span id="banner-icon" class="shrink-0"></span>
+            <span id="banner-text">กำลังโหลดประกาศ...</span>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="sticky top-0 z-40 bg-gradient-to-br from-brand-navy via-[#133256] to-brand-deep text-white shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 header-pattern opacity-40 pointer-events-none"></div>
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-brand-sky rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-brand-sky to-brand-blue flex items-center justify-center shadow-lg shadow-blue-900/50 shrink-0 border border-white/20" id="header-logo-icon"></div>
+                        <div class="min-w-0">
+                            <h1 id="site-title" class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-white leading-tight truncate">
+                                ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า
+                            </h1>
+                            <p id="site-subtitle" class="text-blue-200 text-xs sm:text-sm mt-0.5 font-light truncate">
+                                Electrical Department Link Hub — เข้าถึงระบบงานสำคัญได้ในที่เดียว
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Date/Time + Always-Visible DB/Wi-Fi Status Pill + Admin Button -->
+                <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3 pt-2 md:pt-0 border-t border-white/10 md:border-none">
+                    <div class="text-left md:text-right hidden sm:block">
+                        <div id="live-date" class="text-xs sm:text-sm text-blue-100 font-medium"></div>
+                        <div id="live-time" class="text-xs text-sky-300 font-mono tracking-wider"></div>
+                    </div>
+
+                    <!-- Top-Right Clickable Database & Wi-Fi Status Pill -->
+                    <button 
+                        id="top-status-pill" 
+                        onclick="openStatusModal()" 
+                        type="button"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-white/10 border-white/25 text-white hover:bg-white/20"
+                        title="คลิกเพื่อดูสถานะ Wi-Fi, ฐานข้อมูล และคิวรอส่งซิงก์"
+                    >
+                        <span id="top-status-dot" class="w-2.5 h-2.5 rounded-full bg-sky-300 animate-pulse shrink-0"></span>
+                        <span id="top-status-icon" class="shrink-0"></span>
+                        <span id="top-status-label" class="whitespace-nowrap max-w-[140px] sm:max-w-none truncate">กำลังตรวจสอบ...</span>
+                        <span id="top-status-queue-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-amber-700 leading-none">0</span>
+                    </button>
+
+                    <button onclick="openAdminModal()" class="flex items-center gap-1.5 sm:gap-2 bg-white/10 hover:bg-white/20 active:bg-white/25 text-white border border-white/20 rounded-xl px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0">
+                        <span id="admin-btn-icon" class="text-sky-300"></span>
+                        <span id="admin-btn-label" class="whitespace-nowrap">จัดการหลังบ้าน</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Offline / Pending Queue Banner Strip -->
+    <div id="offline-banner-strip" class="hidden bg-amber-500 text-white text-xs sm:text-sm py-2 px-4 shadow-inner transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-medium">
+                <span id="offline-banner-icon" class="shrink-0"></span>
+                <span id="offline-banner-text">ขณะนี้ไม่มีการเชื่อมต่อ Wi-Fi • ข้อมูลถูกเก็บไว้ในเครื่องอย่างปลอดภัย</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openStatusModal()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition cursor-pointer">ดูคิวรอส่ง</button>
+                <button onclick="manualSyncNow()" class="px-2.5 py-1 rounded-lg bg-white text-amber-700 hover:bg-amber-50 text-xs font-bold transition cursor-pointer">ลองส่งทันที</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <!-- Sync Status Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="sync-badge-header" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                    <span id="sync-dot-header" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                    <span id="sync-label-header">กำลังตรวจสอบการจัดเก็บข้อมูล...</span>
+                </span>
+                <span id="sync-time-header" class="text-slate-500 hidden sm:inline"></span>
+                <button id="retry-sync-btn-header" onclick="retryCloudSync()" class="hidden px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold border border-red-200 transition cursor-pointer">
+                    ลองซิงก์ใหม่
+                </button>
+            </div>
+            <div id="total-links-count" class="font-semibold text-slate-600">ทั้งหมด 0 รายการ</div>
+        </div>
+
+        <!-- Pinned / Frequent Links Section -->
+        <section id="pinned-section" class="hidden">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="p-1.5 rounded-lg bg-amber-100 text-amber-600" id="pinned-header-icon"></div>
+                <h2 class="text-base sm:text-lg font-bold text-brand-navy">ลิงก์ปักหมุด / แนะนำ</h2>
+            </div>
+            <div id="pinned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- Search & Category Filter Bar -->
+        <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-3 sm:space-y-4">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400" id="search-icon-slot"></div>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="ค้นหาชื่อระบบ, รายละเอียด, URL หรือหมวดหมู่ (เช่น จดหน่วย, ลา, อะไหล่)..." 
+                    class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue transition"
+                    oninput="handleSearch()"
+                >
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="ล้างคำค้นหา"></button>
+            </div>
+
+            <!-- Category Pills (Horizontal Scroll on Mobile) -->
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </section>
+
+        <!-- Links Grid -->
+        <section>
+            <div id="links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-14 text-center">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400" id="empty-state-icon"></div>
+                <h3 class="text-lg font-bold text-slate-700">ไม่พบลิงก์ที่ค้นหา</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">ลองเปลี่ยนคำค้นหา หรือเลือกดูในหมวดหมู่ "ทั้งหมด" เพื่อดูรายการระบบงานที่มี</p>
+                <button onclick="resetFilters()" class="mt-5 inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition cursor-pointer">
+                    <span id="reset-filter-icon"></span>
+                    ล้างการค้นหาและตัวกรอง
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© <span id="footer-year"></span> แผนกไฟฟ้า (Electrical Department) — พัฒนาเพื่อความสะดวกรวดเร็วในการทำงาน</p>
+            <div class="flex items-center gap-3">
+                <span id="footer-sync-status" class="font-medium text-slate-600"></span>
+                <span class="hidden sm:inline text-slate-300">|</span>
+                <p class="hidden sm:block">รองรับ มือถือ, iPad และ PC</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Multi-User Admin Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0" id="login-lock-icon"></div>
+                    <div>
+                        <h3 class="text-lg font-bold text-brand-navy">เข้าสู่ระบบหลังบ้าน</h3>
+                        <p class="text-xs text-slate-500">รองรับผู้ดูแลระบบหลัก (admin) และผู้ช่วยจัดการ</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer" id="login-close-icon"></button>
+            </div>
+
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-username" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        ชื่อผู้ใช้ (Username)
+                        <span class="text-xs text-slate-400 font-normal">(เว้นว่างได้หากเข้าด้วยรหัส admin หลัก)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="login-username" 
+                        autocomplete="username"
+                        placeholder="admin หรือชื่อผู้ใช้ผู้ช่วย" 
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue"
+                    >
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">รหัสผ่าน / PIN</label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            id="login-password" 
+                            autocomplete="current-password"
+                            placeholder="กรอกรหัสผ่านหรือ PIN" 
+                            class="w-full px-4 py-3 pr-11 bg-slate-50 border border-slate-300 rounded-xl text-base font-medium tracking-wider focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue"
+                            required
+                        >
+                        <button type="button" onclick="toggleInputPassword('login-password', 'login-eye-btn')" id="login-eye-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="แสดง/ซ่อนรหัส"></button>
+                    </div>
+                    <p id="login-error-msg" class="hidden text-xs text-red-600 mt-2 font-medium bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-50 transition cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="login-submit-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white font-medium text-sm transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <span id="login-submit-icon"></span>
+                        เข้าสู่ระบบ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Admin Dashboard Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-slate-50 rounded-2xl shadow-2xl max-w-6xl w-full max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
+            <!-- Admin Header with Current User Bar & Sync Badge -->
+            <div class="bg-brand-navy text-white px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-brand-sky/20 border border-brand-sky/40 flex items-center justify-center shrink-0 text-sky-300" id="admin-header-icon"></div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-bold leading-tight truncate">ระบบจัดการหลังบ้าน</h3>
+                            <span id="admin-sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-sky-200 border border-white/20">
+                                <span id="admin-sync-dot" class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
+                                <span id="admin-sync-text">กำลังโหลด...</span>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-blue-200">
+                            <span id="current-user-display" class="font-semibold text-white"></span>
+                            <span id="current-user-role-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200 border border-sky-400/30"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 shrink-0">
+                    <button onclick="logoutAdmin()" class="flex items-center gap-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-100 border border-red-400/30 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+                        <span id="logout-icon"></span>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                    <button onclick="closeAdminModal()" class="text-slate-300 hover:text-white p-2 rounded-xl hover:bg-white/10 transition cursor-pointer" id="admin-close-icon"></button>
+                </div>
+            </div>
+
+            <!-- Admin Tabs (Scrollable on Mobile) -->
+            <div class="bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
+                <button onclick="switchAdminTab('links')" id="tab-btn-links" class="admin-tab-btn px-3.5 py-3 text-sm font-semibold border-b-2 border-brand-blue text-brand-blue whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('categories')" id="tab-btn-categories" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('users')" id="tab-btn-users" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('logs')" id="tab-btn-logs" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn px-3.5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer"></button>
+            </div>
+
+            <!-- Admin Body -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                
+                <!-- TAB 1: LINKS MANAGEMENT -->
+                <div id="admin-tab-links" class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-base font-bold text-brand-navy">รายการลิงก์ทั้งหมด (<span id="admin-links-count">0</span>)</h4>
+                            <p id="admin-links-scope-note" class="text-xs text-slate-500 mt-0.5"></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="admin-link-filter-cat" onchange="renderAdminLinksList()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                <option value="all">ทุกหมวดหมู่</option>
+                            </select>
+                            <button onclick="openLinkForm()" class="bg-brand-blue hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <span id="add-link-btn-icon"></span> เพิ่ม Link ใหม่
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Link Form -->
+                    <div id="link-form-container" class="hidden bg-white rounded-2xl p-4 sm:p-5 border-2 border-brand-blue/30 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h5 id="link-form-title" class="font-bold text-brand-navy flex items-center gap-2"></h5>
+                            <button onclick="closeLinkForm()" class="text-slate-400 hover:text-slate-600 cursor-pointer" id="link-form-close-icon"></button>
+                        </div>
+
+                        <form id="link-form" onsubmit="saveLinkForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="hidden" id="form-link-id">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อระบบ / ลิงก์ <span class="text-red-500">*</span></label>
+                                <input type="text" id="form-link-title" required placeholder="เช่น ระบบจดหน่วยไฟฟ้าประจำวัน" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">URL ปลายทาง <span class="text-red-500">*</span> <span class="text-slate-400 font-normal">(เติม https:// อัตโนมัติได้)</span></label>
+                                <input type="text" id="form-link-url" required placeholder="เช่น docs.google.com/... หรือ https://..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่ <span class="text-red-500">*</span></label>
+                                <select id="form-link-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none"></select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ไอคอน</label>
+                                    <select id="form-link-icon" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <option value="zap">⚡ สายฟ้า (ไฟฟ้า)</option>
+                                        <option value="gauge">⏱ มิเตอร์ / จดหน่วย</option>
+                                        <option value="activity">📈 กราฟ / โหลด</option>
+                                        <option value="calendar">📅 ปฏิทิน / วันลา</option>
+                                        <option value="file-text">📄 เอกสาร / แบบฟอร์ม</option>
+                                        <option value="package">📦 กล่องอะไหล่</option>
+                                        <option value="wrench">🔧 ประแจ / ซ่อมบำรุง</option>
+                                        <option value="shield">🛡 ความปลอดภัย</option>
+                                        <option value="clock">🕒 ตารางเวร / เวลา</option>
+                                        <option value="database">🗄 ฐานข้อมูล / สต็อก</option>
+                                        <option value="check-square">✅ ตรวจสอบ / PR-PO</option>
+                                        <option value="globe">🌐 เว็บไซต์ทั่วไป</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ป้ายสถานะ</label>
+                                    <select id="form-link-status" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <option value="normal">ใช้งานปกติ</option>
+                                        <option value="urgent">ด่วน / สำคัญ</option>
+                                        <option value="sample">ตัวอย่าง (แก้ไขได้)</option>
+                                        <option value="maintenance">ปิดปรับปรุง</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้น</label>
+                                <textarea id="form-link-desc" rows="2" placeholder="อธิบายสั้นๆ ว่าลิงก์นี้ใช้ทำอะไร..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none"></textarea>
+                            </div>
+                            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="form-link-pinned" class="w-4 h-4 rounded text-brand-blue focus:ring-brand-blue border-slate-300">
+                                    <span class="text-sm font-medium text-slate-700">ปักหมุดด้านบน (แนะนำ / ใช้บ่อย)</span>
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="closeLinkForm()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                                    <button type="submit" id="save-link-submit-btn" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold shadow-sm inline-flex items-center gap-2 cursor-pointer disabled:opacity-60">
+                                        <span>บันทึกข้อมูล</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="admin-links-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- TAB 2: CATEGORIES MANAGEMENT -->
+                <div id="admin-tab-categories" class="hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-brand-navy mb-3">เพิ่ม / แก้ไขหมวดหมู่</h4>
+                        <form id="category-form" onsubmit="saveCategoryForm(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <input type="hidden" id="form-cat-id">
+                            <input type="text" id="form-cat-name" required placeholder="ชื่อหมวดหมู่ เช่น งานซ่อมบำรุง, รายงานประจำเดือน" class="sm:col-span-6 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <select id="form-cat-icon" class="sm:col-span-3 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                <option value="folder">📁 โฟลเดอร์</option>
+                                <option value="gauge">⏱ การจดหน่วย</option>
+                                <option value="calendar">📅 วันลา</option>
+                                <option value="package">📦 อะไหล่</option>
+                                <option value="file-text">📄 เอกสาร</option>
+                                <option value="wrench">🔧 ซ่อมบำรุง</option>
+                                <option value="zap">⚡ ไฟฟ้า</option>
+                            </select>
+                            <div class="sm:col-span-3 flex gap-2">
+                                <button type="submit" id="cat-submit-btn" class="flex-1 bg-brand-blue hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer disabled:opacity-60">เพิ่มหมวด</button>
+                                <button type="button" id="cat-cancel-edit-btn" onclick="resetCategoryForm()" class="hidden px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                            หมวดหมู่ที่มีอยู่ (สามารถแก้ไขชื่อ เรียงลำดับ หรือย้ายลิงก์ก่อนลบได้)
+                        </div>
+                        <div id="admin-categories-list" class="divide-y divide-slate-100"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: USERS MANAGEMENT -->
+                <div id="admin-tab-users" class="hidden space-y-5">
+                    <div class="bg-blue-50 border border-blue-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 rounded-xl bg-blue-100 text-brand-blue shrink-0" id="user-tip-icon"></div>
+                            <div class="text-xs sm:text-sm text-brand-navy">
+                                <p class="font-bold">คำแนะนำด้านความปลอดภัย</p>
+                                <p class="text-slate-600 mt-0.5">รหัสผ่านทุกบัญชีถูกเก็บแบบเข้ารหัส (SHA-256 Hash) แนะนำให้เปลี่ยนรหัสผ่านเริ่มต้นของ <span class="font-mono font-semibold">admin</span> และกำหนดรหัสผ่านที่แตกต่างกันสำหรับผู้ช่วยแต่ละคน</p>
+                            </div>
+                        </div>
+                        <button onclick="openUserForm()" class="bg-brand-blue hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                            <span id="add-user-btn-icon"></span> เพิ่มผู้ช่วยผู้ดูแล
+                        </button>
+                    </div>
+
+                    <!-- User Add/Edit Form -->
+                    <div id="user-form-container" class="hidden bg-white rounded-2xl p-4 sm:p-6 border-2 border-brand-blue/30 shadow-sm space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h5 id="user-form-title" class="font-bold text-brand-navy text-base flex items-center gap-2"></h5>
+                            <button onclick="closeUserForm()" class="text-slate-400 hover:text-slate-600 cursor-pointer" id="user-form-close-icon"></button>
+                        </div>
+
+                        <form id="user-form" onsubmit="saveUserForm(event)" class="space-y-5">
+                            <input type="hidden" id="form-user-id">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล / ชื่อที่แสดง <span class="text-red-500">*</span></label>
+                                    <input type="text" id="form-user-display" required placeholder="เช่น สมชาย ใจดี (ช่างไฟอาวุโส)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username) สำหรับล็อกอิน <span class="text-red-500">*</span></label>
+                                    <input type="text" id="form-user-username" required placeholder="เช่น somchai (ภาษาอังกฤษ/ตัวเลข)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                        รหัสผ่าน / PIN <span id="form-user-pass-req" class="text-red-500">*</span>
+                                    </label>
+                                    <div class="relative">
+                                        <input type="password" id="form-user-password" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <button type="button" onclick="toggleInputPassword('form-user-password', 'user-pass-eye')" id="user-pass-eye" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"></button>
+                                    </div>
+                                    <p id="form-user-pass-hint" class="hidden text-[11px] text-slate-500 mt-1">เว้นว่างไว้หากไม่ต้องการเปลี่ยนรหัสผ่านเดิม</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">บทบาท (Role Preset)</label>
+                                    <select id="form-user-role" onchange="applyRolePreset()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                        <option value="editor">ผู้ช่วยจัดการลิงก์ (Editor)</option>
+                                        <option value="coadmin">ผู้ดูแลระบบร่วม (Co-Admin)</option>
+                                        <option value="custom">กำหนดสิทธิ์เอง (Custom)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Permissions Checkboxes -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2.5">
+                                <label class="block text-xs font-bold text-brand-navy uppercase tracking-wide">สิทธิ์การใช้งานรายข้อ (Permissions)</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-sm">
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-manageLinks" onchange="markRoleCustom()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">จัดการลิงก์ <span class="block text-[11px] text-slate-400">เพิ่ม/แก้ไข/ลบ/ปักหมุด</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-manageCategories" onchange="markRoleCustom()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">จัดการหมวดหมู่ <span class="block text-[11px] text-slate-400">เพิ่ม/แก้ไข/ลบ/เรียง</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-manageSettings" onchange="markRoleCustom()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">ตั้งค่าและสำรองข้อมูล <span class="block text-[11px] text-slate-400">ชื่อเว็บ/แบนเนอร์/Backup</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-manageUsers" onchange="markRoleCustom()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">จัดการผู้ช่วย <span class="block text-[11px] text-slate-400">ห้ามแก้/ลบ Super Admin</span></span>
+                                    </label>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="perm-viewLogs" onchange="markRoleCustom()" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span class="text-slate-700">ดูประวัติการทำงาน <span class="block text-[11px] text-slate-400">Activity Log</span></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Category Scope -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                                <label class="block text-xs font-bold text-brand-navy uppercase tracking-wide">ขอบเขตหมวดหมู่ที่ดูแล (Category Scope)</label>
+                                <div class="flex flex-wrap gap-4 text-sm">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="cat-scope-mode" value="all" checked onchange="toggleScopeCheckboxes()" class="text-brand-blue focus:ring-brand-blue">
+                                        <span>ดูแลได้ทุกหมวดหมู่</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="cat-scope-mode" value="specific" onchange="toggleScopeCheckboxes()" class="text-brand-blue focus:ring-brand-blue">
+                                        <span>ระบุเฉพาะบางหมวดหมู่</span>
+                                    </label>
+                                </div>
+                                <div id="scope-categories-box" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1"></div>
+                            </div>
+
+                            <!-- Status & Buttons -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs font-semibold text-slate-700">สถานะบัญชี:</span>
+                                    <select id="form-user-status" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium">
+                                        <option value="active">เปิดใช้งาน (Active)</option>
+                                        <option value="suspended">ระงับชั่วคราว (Suspended)</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="closeUserForm()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                                    <button type="submit" id="save-user-submit-btn" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer disabled:opacity-60">บันทึกผู้ใช้งาน</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="admin-users-list" class="space-y-3"></div>
+                </div>
+
+                <!-- TAB 4: ACTIVITY LOG -->
+                <div id="admin-tab-logs" class="hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="log-filter-user" onchange="renderLogsList()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm">
+                                <option value="all">ผู้ใช้งานทั้งหมด</option>
+                            </select>
+                            <select id="log-filter-action" onchange="renderLogsList()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm">
+                                <option value="all">ทุกประเภทการกระทำ</option>
+                                <option value="link">จัดการลิงก์</option>
+                                <option value="category">จัดการหมวดหมู่</option>
+                                <option value="user">จัดการผู้ใช้งาน</option>
+                                <option value="settings">ตั้งค่าเว็บ</option>
+                                <option value="backup">สำรอง/นำเข้า</option>
+                                <option value="auth">เข้า/ออกระบบ</option>
+                            </select>
+                        </div>
+                        <button id="clear-logs-btn" onclick="confirmClearLogs()" class="hidden text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium transition cursor-pointer">ล้างประวัติทั้งหมด</button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div id="admin-logs-list" class="divide-y divide-slate-100 max-h-[55vh] overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: SETTINGS & STORAGE DIAGNOSTICS -->
+                <div id="admin-tab-settings" class="hidden space-y-5">
+                    <!-- Site Settings -->
+                    <form onsubmit="saveSiteSettings(event)" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                        <h4 class="font-bold text-brand-navy border-b border-slate-100 pb-2">ตั้งค่าหน้าเว็บและแบนเนอร์ประกาศ</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเว็บไซต์ / แผนก</label>
+                            <input type="text" id="setting-title" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้นใต้ชื่อเว็บ</label>
+                            <input type="text" id="setting-subtitle" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
+                                <input type="checkbox" id="setting-banner-enabled" class="rounded text-brand-blue focus:ring-brand-blue">
+                                เปิดแสดงแบนเนอร์ประกาศด้านบนสุด
+                            </label>
+                            <input type="text" id="setting-announcement" placeholder="ข้อความประกาศข่าวสาร..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        </div>
+                        <div class="pt-1 flex justify-end">
+                            <button type="submit" id="save-settings-btn" class="bg-brand-blue hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-sm cursor-pointer disabled:opacity-60">บันทึกการตั้งค่า</button>
+                        </div>
+                    </form>
+
+                    <!-- Storage Diagnostics Panel -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <h4 class="font-bold text-brand-navy flex items-center gap-2">
+                                <span id="diag-icon" class="text-brand-blue"></span>
+                                ตรวจสอบสถานะการบันทึกข้อมูล (Storage Diagnostics)
+                            </h4>
+                            <span id="diag-mode-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">กำลังตรวจสอบ...</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                                <div class="text-[11px] text-slate-500">ลิงก์ทั้งหมด</div>
+                                <div id="diag-links-count" class="text-lg font-bold text-brand-navy">0</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                                <div class="text-[11px] text-slate-500">หมวดหมู่</div>
+                                <div id="diag-cats-count" class="text-lg font-bold text-brand-navy">0</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                                <div class="text-[11px] text-slate-500">ผู้ใช้งานหลังบ้าน</div>
+                                <div id="diag-users-count" class="text-lg font-bold text-brand-navy">0</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                                <div class="text-[11px] text-slate-500">บันทึกล่าสุด</div>
+                                <div id="diag-last-saved" class="text-xs font-bold text-brand-blue mt-1">-</div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                            <div><span class="font-semibold">App ID:</span> <span id="diag-app-id" class="font-mono text-slate-800">-</span></div>
+                            <div><span class="font-semibold">สถานะ Cloud:</span> <span id="diag-cloud-detail" class="text-slate-800">-</span></div>
+                            <div id="diag-error-row" class="hidden text-red-600 font-medium"></div>
+                        </div>
+
+                        <!-- Simulated Offline Toggle for Testing Queue -->
+                        <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs text-amber-900">
+                                <span class="font-bold">โหมดทดสอบคิวออฟไลน์ (Simulated Offline)</span>
+                                <span class="block text-[11px] text-amber-700">เปิดเพื่อจำลองไม่มี Wi-Fi แล้วลองเพิ่ม/แก้ไขลิงก์ จากนั้นปิดเพื่อดูระบบส่งข้อมูลอัตโนมัติ</span>
+                            </div>
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
+                                <input type="checkbox" id="sim-offline-toggle" onchange="toggleSimulatedOffline(this.checked)" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-300">
+                                <span class="text-xs font-semibold text-amber-900">จำลองออฟไลน์</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            <button type="button" onclick="pushLocalToCloud()" id="push-cloud-btn" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-medium transition cursor-pointer disabled:opacity-50">
+                                ซิงก์ขึ้น Cloud (Push Local → Cloud)
+                            </button>
+                            <button type="button" onclick="pullCloudToLocal()" id="pull-cloud-btn" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-medium transition cursor-pointer disabled:opacity-50">
+                                ดึงข้อมูลล่าสุดจาก Cloud
+                            </button>
+                            <button type="button" onclick="exportDataJSON()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer">
+                                Export JSON Backup
+                            </button>
+                            <label class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue border border-blue-200 text-sm font-medium transition cursor-pointer text-center">
+                                Import JSON Restore
+                                <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                            </label>
+                            <button type="button" id="reset-default-btn" onclick="confirmResetDefaultStep1()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-medium transition cursor-pointer">
+                                รีเซ็ตค่าเริ่มต้น (2 ขั้นตอน)
+                            </button>
+                        </div>
+
+                        <!-- Collapsible Custom Firebase Config -->
+                        <details class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 text-sm">
+                            <summary class="font-semibold text-brand-navy cursor-pointer select-none">
+                                ตั้งค่า Firebase Config JSON ด้วยตนเอง (สำหรับโฮสต์เอง / เปิดจากเครื่องตรงๆ)
+                            </summary>
+                            <div class="mt-3 space-y-2.5">
+                                <p class="text-xs text-slate-500">หากนำไฟล์นี้ไปเปิดนอกระบบหลักและต้องการซิงก์ข้อมูลข้ามเครื่อง สามารถวาง Firebase Config JSON ของโปรเจกต์ตนเองได้ที่นี่ (จะเก็บในเครื่องนี้และเชื่อมต่อใหม่ทันที)</p>
+                                <textarea id="custom-firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-brand-blue focus:outline-none"></textarea>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 rounded-xl bg-brand-navy hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">บันทึกและเชื่อมต่อ Cloud</button>
+                                    <button type="button" onclick="clearCustomFirebaseConfig()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium cursor-pointer">ล้างค่าที่กำหนดเอง</button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Super Admin Password Change -->
+                    <form id="super-admin-pass-form" onsubmit="changeSuperAdminPassword(event)" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-sm space-y-4">
+                        <h4 class="font-bold text-brand-navy border-b border-slate-100 pb-2">เปลี่ยนรหัสผ่านผู้ดูแลระบบหลัก (admin)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเดิม <span class="text-red-500">*</span></label>
+                                <input type="password" id="sa-old-pass" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว) <span class="text-red-500">*</span></label>
+                                <input type="password" id="sa-new-pass" required minlength="4" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-sm cursor-pointer">บันทึกรหัสผ่าน admin ใหม่</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Move Category Links Modal -->
+    <div id="move-cat-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 space-y-4">
+            <h3 class="text-lg font-bold text-brand-navy">หมวดหมู่นี้มีลิงก์ค้างอยู่</h3>
+            <p id="move-cat-msg" class="text-sm text-slate-600"></p>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ย้ายลิงก์ทั้งหมดไปที่หมวดหมู่:</label>
+                <select id="move-cat-target" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+            </div>
+            <div class="flex gap-2.5">
+                <button onclick="closeMoveCatModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium cursor-pointer">ยกเลิก</button>
+                <button onclick="confirmMoveAndDeleteCategory()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium cursor-pointer">ย้ายและลบหมวด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Custom Confirm Dialog -->
+    <div id="confirm-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-100">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3" id="confirm-icon"></div>
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-800">ยืนยันการดำเนินการ</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mt-1.5 mb-5">คุณแน่ใจหรือไม่?</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+                <button id="confirm-ok-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-medium text-sm shadow-sm cursor-pointer">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Status & Pending Sync Queue Modal -->
+    <div id="status-modal" class="fixed inset-0 z-[66] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span id="status-modal-icon" class="text-sky-300"></span>
+                    <div>
+                        <h3 class="text-base font-bold leading-tight">สถานะการเชื่อมต่อ & คิวรอส่งข้อมูล</h3>
+                        <p class="text-[11px] text-blue-200">ตรวจสอบ Wi-Fi, ฐานข้อมูล Cloud และรายการที่เก็บไว้ในเครื่อง</p>
+                    </div>
+                </div>
+                <button onclick="closeStatusModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer" id="status-modal-close-icon"></button>
+            </div>
+
+            <div class="p-5 space-y-4 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                        <div class="text-[11px] text-slate-500">สถานะ Wi-Fi / อินเทอร์เน็ต</div>
+                        <div id="sm-wifi-status" class="font-bold text-slate-800 mt-1 flex items-center gap-1.5">-</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                        <div class="text-[11px] text-slate-500">ฐานข้อมูล (Firestore)</div>
+                        <div id="sm-db-status" class="font-bold text-slate-800 mt-1 truncate">-</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                        <div class="text-[11px] text-slate-500">App ID / Auth</div>
+                        <div id="sm-app-auth" class="text-xs font-mono text-slate-700 mt-1 truncate">-</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                        <div class="text-[11px] text-slate-500">ซิงก์สำเร็จล่าสุด</div>
+                        <div id="sm-last-sync" class="text-xs font-bold text-brand-blue mt-1">-</div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-50 px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-navy">รายการรอส่งซิงก์ (Pending Sync Queue)</span>
+                        <span id="sm-queue-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
+                    </div>
+                    <div id="sm-queue-list" class="max-h-48 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button onclick="manualSyncNow()" id="sm-sync-now-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white font-semibold text-sm transition cursor-pointer disabled:opacity-50">
+                        ส่งข้อมูลที่ค้างทันที
+                    </button>
+                    <button onclick="checkConnectionProbe()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition cursor-pointer">
+                        ตรวจสอบการเชื่อมต่อ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, doc, setDoc, getDoc, getDocFromServer, deleteDoc,
+            collection, getDocs, onSnapshot, writeBatch, enableNetwork
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==================== INLINE SVG ICONS ====================
+        const ICONS = {
+            zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+            gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+            activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+            calendar: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+            'file-text': '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>',
+            package: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+            wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+            shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+            'shield-check': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+            clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+            'check-square': '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+            globe: '<circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+            link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+            folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>',
+            pin: '<line x1="12" x2="12" y1="17" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>',
+            search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+            'x-circle': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+            x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>',
+            copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+            lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+            eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+            'eye-off': '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+            'log-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
+            'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+            settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+            plus: '<line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>',
+            pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+            'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+            'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+            'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+            users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+            megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+            'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+            'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
+            'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+            info: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/>',
+            'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+            'user-x': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+            wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/>',
+            'wifi-off': '<line x1="2" x2="22" y1="2" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" x2="12.01" y1="20" y2="20"/>',
+            'cloud-check': '<path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><path d="m9 15 2 2 4-4"/>',
+            'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/>',
+        };
+        function svg(name, cls = "w-5 h-5") {
+            return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.link}</svg>`;
+        }
+
+        // ==================== PURE-JS SHA-256 FALLBACK (WORKS ON HTTP & file://) ====================
+        function sha256PureJS(ascii) {
+            function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+            const mathPow = Math.pow, maxWord = mathPow(2, 32);
+            let i, j, result = '';
+            const words = [], asciiBitLength = ascii.length * 8;
+            const hash = sha256PureJS.h = sha256PureJS.h || [];
+            const k = sha256PureJS.k = sha256PureJS.k || [];
+            let primeCounter = k.length;
+            const isComposite = {};
+            for (let candidate = 2; primeCounter < 64; candidate++) {
+                if (!isComposite[candidate]) {
+                    for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+                    hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+            ascii += '\x80';
+            while (ascii.length % 64 - 56) ascii += '\x00';
+            for (i = 0; i < ascii.length; i++) {
+                j = ascii.charCodeAt(i);
+                words[i >> 2] |= j << ((3 - i) % 4) * 8;
+            }
+            words[words.length] = ((asciiBitLength / maxWord) | 0);
+            words[words.length] = (asciiBitLength);
+            let h = hash.slice(0, 8);
+            for (j = 0; j < words.length;) {
+                const w = words.slice(j, j += 16);
+                const oldHash = h.slice(0, 8);
+                for (i = 0; i < 64; i++) {
+                    const w15 = w[i - 15], w2 = w[i - 2];
+                    const a = h[0], e = h[4];
+                    const temp1 = h[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] +
+                        (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+                    const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+                    h = [(temp1 + temp2) | 0].concat(h);
+                    h[4] = (h[4] + temp1) | 0;
+                    h.pop();
+                }
+                for (i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+            }
+            for (i = 0; i < 8; i++) {
+                for (j = 3; j + 1; j--) {
+                    const b = (h[i] >> (j * 8)) & 255;
+                    result += ((b < 16) ? 0 : '') + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        async function hashPassword(str) {
+            const salted = "elec-hub-v3::" + String(str);
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+                    return "sha256:" + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {}
+            const utf8 = unescape(encodeURIComponent(salted));
+            return "sha256:" + sha256PureJS(utf8);
+        }
+
+        // ==================== CONSTANTS & SEED DATA ====================
+        const LOCAL_KEY = "elec_hub_v3_state";
+        const QUEUE_KEY = "elec_hub_v3_pending_queue";
+        const CUSTOM_FB_KEY = "elec_hub_v3_custom_fb_config";
+        const SESSION_KEY = "elec_hub_v3_session";
+        const MAX_LOGS = 150;
+        const DEFAULT_SETTINGS = {
+            title: "ศูนย์รวมข้อมูลและระบบงาน แผนกไฟฟ้า",
+            subtitle: "Electrical Department Link Hub — เข้าถึงระบบงานสำคัญได้ในที่เดียว",
+            bannerEnabled: true,
+            announcement: "ยินดีต้อนรับสู่ศูนย์รวมระบบงานแผนกไฟฟ้า • สามารถแจ้งแก้ไขหรือเพิ่มลิงก์ได้ที่ผู้ดูแลระบบ"
+        };
+        const DEFAULT_CATEGORIES = [
+            { id: "cat-meter", name: "การจดหน่วย", icon: "gauge", order: 1 },
+            { id: "cat-leave", name: "ประวัติวันลา", icon: "calendar", order: 2 },
+            { id: "cat-parts", name: "สถานะซื้ออะไหล่", icon: "package", order: 3 },
+            { id: "cat-docs", name: "เอกสารและอื่นๆ", icon: "file-text", order: 4 }
+        ];
+        const DEFAULT_LINKS = [
+            {
+                id: "l-meter-1",
+                title: "บันทึกการจดหน่วยไฟฟ้าประจำวัน",
+                url: "https://docs.google.com/spreadsheets/",
+                categoryId: "cat-meter",
+                icon: "gauge",
+                status: "sample",
+                description: "ฟอร์มบันทึกค่า kWh, Peak Load และสถานะมิเตอร์ประจำกะ",
+                pinned: true,
+                order: 1,
+                updatedBy: "admin",
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: "l-leave-1",
+                title: "ตรวจสอบประวัติวันลาและตารางเวร",
+                url: "https://docs.google.com/spreadsheets/",
+                categoryId: "cat-leave",
+                icon: "calendar",
+                status: "sample",
+                description: "เช็กสิทธิ์วันลาคงเหลือ ประวัติการลากิจ/ลาป่วย และตารางสลับกะ",
+                pinned: true,
+                order: 2,
+                updatedBy: "admin",
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: "l-parts-1",
+                title: "ติดตามสถานะสั่งซื้ออะไหล่ (PR / PO)",
+                url: "https://docs.google.com/spreadsheets/",
+                categoryId: "cat-parts",
+                icon: "package",
+                status: "sample",
+                description: "ตรวจสอบสถานะการขอซื้อ อนุมัติ และกำหนดส่งอะไหล่ไฟฟ้า",
+                pinned: true,
+                order: 3,
+                updatedBy: "admin",
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: "l-docs-1",
+                title: "คู่มือซ่อมบำรุงและความปลอดภัยไฟฟ้า",
+                url: "https://drive.google.com/",
+                categoryId: "cat-docs",
+                icon: "shield",
+                status: "sample",
+                description: "รวมคู่มือ SOP, แผนผังวงจร Single Line และเอกสาร LOTO",
+                pinned: false,
+                order: 4,
+                updatedBy: "admin",
+                updatedAt: new Date().toISOString()
+            }
+        ];
+
+        // Application State
+        const state = {
+            settings: { ...DEFAULT_SETTINGS },
+            categories: [],
+            links: [],
+            users: [],
+            logs: [],
+            lastSavedAt: null
+        };
+        let activeCategory = "all";
+        let searchQuery = "";
+        let currentUser = null;
+        let confirmCallback = null;
+        let pendingDeleteCatId = null;
+        let defaultAdminHash = "";
+
+        // ==================== ROLE, PERMISSION & URL HELPERS ====================
+        function getRoleLabel(role, isSuperAdmin = false) {
+            if (isSuperAdmin || role === "superadmin") return "ผู้ดูแลระบบหลัก";
+            if (role === "coadmin") return "ผู้ดูแลระบบร่วม";
+            if (role === "editor") return "ผู้ช่วยจัดการลิงก์";
+            return "กำหนดสิทธิ์เอง";
+        }
+
+        function hasPerm(permKey) {
+            if (!currentUser) return false;
+            if (currentUser.isSuperAdmin) return true;
+            return !!currentUser.permissions?.[permKey];
+        }
+
+        function canManageCategory(catId) {
+            if (!currentUser) return false;
+            if (currentUser.isSuperAdmin) return true;
+            if (!hasPerm("manageLinks")) return false;
+            const scope = currentUser.categoryScope;
+            if (!scope || scope.mode === "all") return true;
+            return Array.isArray(scope.ids) && scope.ids.includes(catId);
+        }
+
+        function normalizeUrl(raw) {
+            const trimmed = String(raw || "").trim();
+            if (!trimmed) return { ok: false, error: "กรุณากรอก URL ปลายทาง" };
+            if (/^(javascript|data|vbscript):/i.test(trimmed)) {
+                return { ok: false, error: "ไม่อนุญาตให้ใช้รูปแบบลิงก์นี้เพื่อความปลอดภัย" };
+            }
+            if (/^(mailto|tel):/i.test(trimmed)) {
+                return { ok: true, url: trimmed };
+            }
+            if (/\s/.test(trimmed)) {
+                return { ok: false, error: "URL ต้องไม่มีช่องว่าง" };
+            }
+            const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+            try {
+                const parsed = new URL(withProtocol);
+                if (!parsed.hostname) {
+                    return { ok: false, error: "รูปแบบ URL ไม่ถูกต้อง (เช่น https://example.com)" };
+                }
+                return { ok: true, url: parsed.href };
+            } catch (e) {
+                return { ok: false, error: "รูปแบบ URL ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง" };
+            }
+        }
+
+        // Cloud / Sync / Offline Queue State
+        let db = null, auth = null, appId = "electrical-hub-default";
+        let cloudReady = false;
+        let syncMode = "checking"; // checking | cloud | syncing | offline | local | error
+        let lastSyncError = "";
+        let lastSyncSuccessAt = null;
+        let simulatedOffline = false;
+        let pendingQueue = [];
+        let isFlushingQueue = false;
+        let reconnectTimer = null;
+        let unsubscribers = [];
+
+        // ==================== OFFLINE QUEUE PERSISTENCE ====================
+        function loadPendingQueue() {
+            try {
+                const raw = localStorage.getItem(QUEUE_KEY);
+                pendingQueue = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(pendingQueue)) pendingQueue = [];
+            } catch (e) {
+                pendingQueue = [];
+            }
+        }
+
+        function savePendingQueue() {
+            try {
+                localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+            } catch (e) {
+                console.warn("Unable to save pending queue:", e);
+            }
+        }
+
+        function isEffectivelyOnline() {
+            return navigator.onLine && !simulatedOffline;
+        }
+
+        function enqueuePendingOp(colKey, docId, op, payload, description) {
+            const now = new Date().toISOString();
+            const existingIdx = pendingQueue.findIndex(item => item.collection === colKey && item.docId === docId);
+
+            if (existingIdx !== -1) {
+                const existing = pendingQueue[existingIdx];
+                // If deleting an item that was only created offline and never synced, cancel it cleanly
+                if (op === "delete" && existing.op === "set" && existing.createdOffline) {
+                    pendingQueue.splice(existingIdx, 1);
+                    savePendingQueue();
+                    updateStatusModalUI();
+                    return pendingQueue.length;
+                }
+                // Coalesce/deduplicate: keep the latest payload and operation
+                pendingQueue[existingIdx] = {
+                    ...existing,
+                    op,
+                    payload: op === "set" ? payload : null,
+                    description: description || existing.description,
+                    timestamp: now
+                };
+            } else {
+                pendingQueue.push({
+                    id: "q-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                    collection: colKey,
+                    docId,
+                    op,
+                    payload: op === "set" ? payload : null,
+                    description: description || `${op === 'delete' ? 'ลบ' : 'บันทึก'} ${colKey}/${docId}`,
+                    timestamp: now,
+                    createdOffline: op === "set"
+                });
+            }
+            savePendingQueue();
+            setSyncStatus(isEffectivelyOnline() ? "error" : "offline");
+            return pendingQueue.length;
+        }
+
+        function getColRefByKey(colKey) {
+            if (colKey === "links") return linksCol();
+            if (colKey === "categories") return catsCol();
+            if (colKey === "users") return usersCol();
+            if (colKey === "logs") return logsCol();
+            if (colKey === "settings") return collection(db, ...basePath(), 'settings');
+            return null;
+        }
+
+        async function flushPendingQueue(showSuccessToast = true) {
+            if (isFlushingQueue) return;
+            if (!isEffectivelyOnline() || !cloudReady || !auth?.currentUser || pendingQueue.length === 0) return;
+
+            isFlushingQueue = true;
+            setSyncStatus("syncing");
+            let flushedCount = 0;
+
+            try {
+                try { await enableNetwork(db); } catch (e) {}
+
+                const snapshotQueue = [...pendingQueue];
+                for (const item of snapshotQueue) {
+                    const colRef = getColRefByKey(item.collection);
+                    if (!colRef) {
+                        pendingQueue = pendingQueue.filter(q => q.id !== item.id);
+                        continue;
+                    }
+                    try {
+                        if (item.op === "delete") {
+                            await deleteDoc(doc(colRef, item.docId));
+                        } else {
+                            await setDoc(doc(colRef, item.docId), item.payload);
+                        }
+                        pendingQueue = pendingQueue.filter(q => q.id !== item.id);
+                        savePendingQueue();
+                        flushedCount++;
+                    } catch (err) {
+                        console.warn("Failed to flush queue item:", item, err);
+                        lastSyncError = err?.message || "ส่งข้อมูลบางรายการไม่สำเร็จ";
+                        break; // Stop flushing on network failure to preserve order
+                    }
+                }
+
+                if (flushedCount > 0) {
+                    const now = new Date().toISOString();
+                    try {
+                        await setDoc(metaRef(), { initialized: true, updatedAt: now, version: 3 }, { merge: true });
+                    } catch (e) {}
+                    lastSyncSuccessAt = now;
+                }
+
+                if (pendingQueue.length === 0) {
+                    setSyncStatus("cloud");
+                    if (showSuccessToast && flushedCount > 0) {
+                        showToast(`เชื่อมต่อ Wi-Fi แล้ว — ส่งข้อมูลที่ค้างอยู่ ${flushedCount} รายการขึ้นฐานข้อมูลทันทีเรียบร้อย`, "success");
+                        flashBannerReconnected();
+                    }
+                } else {
+                    setSyncStatus(isEffectivelyOnline() ? "error" : "offline", lastSyncError);
+                }
+            } finally {
+                isFlushingQueue = false;
+                updateStatusModalUI();
+            }
+        }
+
+        function flashBannerReconnected() {
+            const strip = document.getElementById("offline-banner-strip");
+            const text = document.getElementById("offline-banner-text");
+            const icon = document.getElementById("offline-banner-icon");
+            if (!strip) return;
+            strip.classList.remove("hidden", "bg-amber-500");
+            strip.classList.add("bg-emerald-600");
+            icon.innerHTML = svg("cloud-check", "w-4 h-4");
+            text.textContent = "เชื่อมต่อ Wi-Fi และส่งข้อมูลทั้งหมดขึ้นฐานข้อมูลเรียบร้อยแล้ว";
+            setTimeout(() => {
+                strip.classList.add("hidden");
+                strip.classList.remove("bg-emerald-600");
+                strip.classList.add("bg-amber-500");
+            }, 3500);
+        }
+
+        // ==================== FIRESTORE PATH HELPERS ====================
+        const basePath = () => ['artifacts', appId, 'public', 'data'];
+        const metaRef = () => doc(db, ...basePath(), 'meta', 'state');
+        const settingsRef = () => doc(db, ...basePath(), 'settings', 'site');
+        const linksCol = () => collection(db, ...basePath(), 'links');
+        const catsCol = () => collection(db, ...basePath(), 'categories');
+        const usersCol = () => collection(db, ...basePath(), 'users');
+        const logsCol = () => collection(db, ...basePath(), 'logs');
+
+        // ==================== SYNC STATUS UI ====================
+        function setSyncStatus(mode, errorMsg = "") {
+            if (!isEffectivelyOnline() && mode !== "checking") mode = "offline";
+            syncMode = mode;
+            if (errorMsg) lastSyncError = errorMsg;
+            else if (mode === "cloud") lastSyncError = "";
+
+            const headerBadge = document.getElementById("sync-badge-header");
+            const headerDot = document.getElementById("sync-dot-header");
+            const headerLabel = document.getElementById("sync-label-header");
+            const headerTime = document.getElementById("sync-time-header");
+            const retryBtn = document.getElementById("retry-sync-btn-header");
+            const footerSync = document.getElementById("footer-sync-status");
+
+            const adminBadge = document.getElementById("admin-sync-badge");
+            const adminDot = document.getElementById("admin-sync-dot");
+            const adminText = document.getElementById("admin-sync-text");
+
+            // Top-Right Always-Visible Status Pill
+            const topPill = document.getElementById("top-status-pill");
+            const topDot = document.getElementById("top-status-dot");
+            const topIcon = document.getElementById("top-status-icon");
+            const topLabel = document.getElementById("top-status-label");
+            const topQueueBadge = document.getElementById("top-status-queue-badge");
+
+            const offlineStrip = document.getElementById("offline-banner-strip");
+            const offlineIcon = document.getElementById("offline-banner-icon");
+            const offlineText = document.getElementById("offline-banner-text");
+
+            const qCount = pendingQueue.length;
+            const timeStr = state.lastSavedAt ? formatThaiDateTime(state.lastSavedAt) : "";
+            headerTime.textContent = timeStr ? `อัปเดตล่าสุด: ${timeStr}` : "";
+
+            retryBtn.classList.add("hidden");
+            topQueueBadge.classList.toggle("hidden", qCount === 0);
+            topQueueBadge.textContent = `รอส่ง ${qCount}`;
+
+            if (mode === "cloud") {
+                headerBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                headerDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                headerLabel.textContent = "ออนไลน์ • เชื่อมต่อฐานข้อมูลแล้ว";
+                footerSync.textContent = "● ซิงก์ Cloud อัตโนมัติ";
+                footerSync.className = "font-medium text-emerald-600";
+                adminBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+                adminDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+                adminText.textContent = "ออนไลน์ • เชื่อมต่อแล้ว";
+
+                topPill.className = "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-emerald-500/20 border-emerald-300/40 text-emerald-100 hover:bg-emerald-500/30";
+                topDot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] shrink-0";
+                topIcon.innerHTML = svg("cloud-check", "w-4 h-4 text-emerald-300");
+                topLabel.textContent = "เชื่อมต่อฐานข้อมูลแล้ว";
+                offlineStrip.classList.add("hidden");
+            } else if (mode === "syncing") {
+                headerBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-sky-50 text-sky-700 border border-sky-200";
+                headerDot.className = "w-2 h-2 rounded-full bg-sky-500 animate-pulse";
+                headerLabel.textContent = qCount > 0 ? `กำลังส่งข้อมูล (${qCount} รายการ)...` : "กำลังบันทึก/ซิงก์...";
+                footerSync.textContent = "● กำลังซิงก์ข้อมูล...";
+                footerSync.className = "font-medium text-sky-600";
+                adminBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30";
+                adminDot.className = "w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse";
+                adminText.textContent = "กำลังส่งข้อมูล...";
+
+                topPill.className = "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-sky-500/25 border-sky-300/40 text-sky-100 hover:bg-sky-500/35";
+                topDot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-300 animate-ping shrink-0";
+                topIcon.innerHTML = svg("refresh-cw", "w-4 h-4 text-sky-200 animate-spin");
+                topLabel.textContent = qCount > 0 ? `กำลังส่งข้อมูล (${qCount})` : "กำลังซิงก์...";
+            } else if (mode === "offline") {
+                headerBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-300";
+                headerDot.className = "w-2 h-2 rounded-full bg-amber-500";
+                headerLabel.textContent = qCount > 0 ? `ออฟไลน์ • รอส่ง ${qCount} รายการ` : "ออฟไลน์ • เก็บไว้ในเครื่อง";
+                retryBtn.classList.remove("hidden");
+                footerSync.textContent = "● ออฟไลน์ (เก็บไว้ในเครื่อง)";
+                footerSync.className = "font-medium text-amber-700";
+                adminBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40";
+                adminDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+                adminText.textContent = qCount > 0 ? `ออฟไลน์ (รอส่ง ${qCount})` : "ออฟไลน์";
+
+                topPill.className = "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-amber-500/25 border-amber-300/60 text-amber-100 hover:bg-amber-500/35";
+                topDot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 shrink-0";
+                topIcon.innerHTML = svg("wifi-off", "w-4 h-4 text-amber-200");
+                topLabel.textContent = "ออฟไลน์ • เก็บในเครื่อง";
+
+                offlineStrip.classList.remove("hidden", "bg-emerald-600");
+                offlineStrip.classList.add("bg-amber-500");
+                offlineIcon.innerHTML = svg("wifi-off", "w-4 h-4");
+                offlineText.textContent = qCount > 0
+                    ? `ขณะนี้ไม่มีการเชื่อมต่อ Wi-Fi • ข้อมูลถูกเก็บไว้ในเครื่องอย่างปลอดภัย (รอส่ง ${qCount} รายการ) ระบบจะส่งให้อัตโนมัติทันทีเมื่อเชื่อมต่ออีกครั้ง`
+                    : "ขณะนี้ไม่มีการเชื่อมต่อ Wi-Fi • หากมีการแก้ไข ข้อมูลจะถูกเก็บไว้ในเครื่องและส่งให้อัตโนมัติเมื่อเชื่อมต่ออีกครั้ง";
+            } else if (mode === "error") {
+                headerBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200";
+                headerDot.className = "w-2 h-2 rounded-full bg-red-500";
+                headerLabel.textContent = qCount > 0 ? `ซิงก์ไม่สำเร็จ • รอส่ง ${qCount}` : "ซิงก์ไม่สำเร็จ (เก็บสำรองในเครื่องแล้ว)";
+                retryBtn.classList.remove("hidden");
+                footerSync.textContent = "● เก็บสำรองในเครื่อง";
+                footerSync.className = "font-medium text-red-600";
+                adminBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/30";
+                adminDot.className = "w-1.5 h-1.5 rounded-full bg-red-400";
+                adminText.textContent = "ซิงก์ไม่สำเร็จ";
+
+                topPill.className = "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-red-500/25 border-red-300/50 text-red-100 hover:bg-red-500/35";
+                topDot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-400 shrink-0";
+                topIcon.innerHTML = svg("alert-triangle", "w-4 h-4 text-red-200");
+                topLabel.textContent = "ซิงก์ไม่สำเร็จ • รอลองใหม่";
+            } else if (mode === "checking") {
+                headerBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-sky-50 text-sky-700 border border-sky-200";
+                headerDot.className = "w-2 h-2 rounded-full bg-sky-500 animate-pulse";
+                headerLabel.textContent = "กำลังตรวจสอบการเชื่อมต่อ...";
+                footerSync.textContent = "● กำลังตรวจสอบ...";
+                footerSync.className = "font-medium text-sky-600";
+                adminBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-sky-200 border border-white/20";
+                adminDot.className = "w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse";
+                adminText.textContent = "กำลังตรวจสอบ...";
+
+                topPill.className = "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-white/10 border-white/25 text-white hover:bg-white/20";
+                topDot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-300 animate-pulse shrink-0";
+                topIcon.innerHTML = svg("refresh-cw", "w-4 h-4 text-sky-200 animate-spin");
+                topLabel.textContent = "กำลังตรวจสอบ...";
+                offlineStrip.classList.add("hidden");
+            } else {
+                headerBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+                headerDot.className = "w-2 h-2 rounded-full bg-amber-500";
+                headerLabel.textContent = "บันทึกเฉพาะเครื่องนี้ (Local Storage)";
+                footerSync.textContent = "● จัดเก็บในเครื่องนี้ (Local)";
+                footerSync.className = "font-medium text-amber-700";
+                adminBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30";
+                adminDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+                adminText.textContent = "โหมดในเครื่อง (Local)";
+
+                topPill.className = "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition backdrop-blur-sm shadow-sm cursor-pointer shrink-0 bg-slate-500/30 border-slate-300/40 text-slate-100 hover:bg-slate-500/40";
+                topDot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-400 shrink-0";
+                topIcon.innerHTML = svg("database", "w-4 h-4 text-yellow-200");
+                topLabel.textContent = "โหมดในเครื่อง (Local)";
+                offlineStrip.classList.add("hidden");
+            }
+
+            updateDiagnosticsUI();
+            updateStatusModalUI();
+        }
+
+        function updateStatusModalUI() {
+            const modal = document.getElementById("status-modal");
+            if (!modal) return;
+            const online = isEffectivelyOnline();
+            const wifiEl = document.getElementById("sm-wifi-status");
+            wifiEl.innerHTML = online
+                ? `<span class="text-emerald-600 inline-flex items-center gap-1">${svg("wifi", "w-4 h-4")} ออนไลน์</span>`
+                : `<span class="text-amber-600 inline-flex items-center gap-1">${svg("wifi-off", "w-4 h-4")} ${simulatedOffline ? 'จำลองออฟไลน์' : 'ออฟไลน์'}</span>`;
+            const activeFb = resolveFirebaseConfig();
+            const projectLabel = activeFb?.config?.projectId || "Firestore";
+            document.getElementById("sm-db-status").textContent = cloudReady ? `เชื่อมต่อ ${projectLabel} แล้ว` : (syncMode === "local" ? "โหมดในเครื่อง (Local)" : "ยังไม่พร้อมเชื่อมต่อ");
+            document.getElementById("sm-app-auth").textContent = `${appId} / ${auth?.currentUser ? "Auth OK" : "No Auth"}`;
+            document.getElementById("sm-last-sync").textContent = lastSyncSuccessAt ? formatThaiDateTime(lastSyncSuccessAt) : (state.lastSavedAt ? formatThaiDateTime(state.lastSavedAt) : "-");
+
+            const qLen = pendingQueue.length;
+            const qCountEl = document.getElementById("sm-queue-count");
+            qCountEl.textContent = `${qLen} รายการ`;
+            qCountEl.className = qLen > 0 ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800" : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+
+            const qList = document.getElementById("sm-queue-list");
+            if (qLen === 0) {
+                qList.innerHTML = `<div class="p-4 text-center text-emerald-700 font-medium">ไม่มีรายการค้างส่ง ข้อมูลทุกอย่างเป็นปัจจุบันแล้ว</div>`;
+            } else {
+                qList.innerHTML = pendingQueue.map(item => `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-medium text-slate-800 truncate">${escapeHtml(item.description)}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(item.collection)}/${escapeHtml(item.docId)} • ${item.op === 'delete' ? 'ลบ' : 'บันทึก'}</div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 font-mono shrink-0">${formatThaiDateTime(item.timestamp)}</span>
+                    </div>
+                `).join("");
+            }
+
+            const syncBtn = document.getElementById("sm-sync-now-btn");
+            syncBtn.disabled = !online || !cloudReady || qLen === 0 || isFlushingQueue;
+        }
+
+        window.openStatusModal = () => {
+            updateStatusModalUI();
+            document.getElementById("status-modal").classList.remove("hidden");
+        };
+        window.closeStatusModal = () => document.getElementById("status-modal").classList.add("hidden");
+
+        window.manualSyncNow = async () => {
+            if (!isEffectivelyOnline()) return showToast("ยังไม่มีการเชื่อมต่อ Wi-Fi ไม่สามารถส่งข้อมูลได้ในขณะนี้", "error");
+            if (!cloudReady) {
+                await connectCloud();
+            }
+            if (pendingQueue.length > 0) {
+                await flushPendingQueue(true);
+            } else {
+                showToast("ไม่มีรายการค้างส่ง ข้อมูลซิงก์ล่าสุดแล้ว", "success");
+            }
+        };
+
+        window.checkConnectionProbe = async () => {
+            if (simulatedOffline) return showToast("กำลังเปิดโหมดจำลองออฟไลน์อยู่ กรุณาปิดในหน้าตั้งค่าก่อน", "info");
+            if (!navigator.onLine) {
+                setSyncStatus("offline");
+                return showToast("อุปกรณ์ยังไม่มีการเชื่อมต่อ Wi-Fi / อินเทอร์เน็ต", "error");
+            }
+            if (!cloudReady) {
+                await connectCloud();
+                return;
+            }
+            try {
+                await getDocFromServer(metaRef());
+                setSyncStatus(pendingQueue.length > 0 ? "syncing" : "cloud");
+                if (pendingQueue.length > 0) await flushPendingQueue(true);
+                else showToast("เชื่อมต่อ Wi-Fi และฐานข้อมูลปกติ ✓", "success");
+            } catch (e) {
+                setSyncStatus("error", e?.message || "ไม่สามารถติดต่อฐานข้อมูลได้");
+                showToast("ไม่สามารถติดต่อฐานข้อมูลได้ในขณะนี้", "error");
+            }
+        };
+
+        window.toggleSimulatedOffline = async (checked) => {
+            simulatedOffline = !!checked;
+            if (simulatedOffline) {
+                setSyncStatus("offline");
+                showToast("เปิดโหมดจำลองออฟไลน์แล้ว — การแก้ไขจะเก็บเข้าคิวในเครื่อง", "info");
+            } else {
+                showToast("ปิดโหมดจำลองออฟไลน์แล้ว — กำลังตรวจสอบและส่งข้อมูลที่ค้าง...", "info");
+                if (navigator.onLine && cloudReady && pendingQueue.length > 0) {
+                    await flushPendingQueue(true);
+                } else {
+                    setSyncStatus(cloudReady ? "cloud" : "local");
+                }
+            }
+        };
+
+        function updateDiagnosticsUI() {
+            const elMode = document.getElementById("diag-mode-pill");
+            if (!elMode) return;
+            document.getElementById("diag-links-count").textContent = state.links.length;
+            document.getElementById("diag-cats-count").textContent = state.categories.length;
+            document.getElementById("diag-users-count").textContent = state.users.length;
+            document.getElementById("diag-last-saved").textContent = state.lastSavedAt ? formatThaiDateTime(state.lastSavedAt) : "-";
+            document.getElementById("diag-app-id").textContent = appId;
+
+            const activeFb = resolveFirebaseConfig();
+            const projInfo = activeFb?.config?.projectId ? ` (โปรเจกต์: ${activeFb.config.projectId})` : "";
+
+            if (syncMode === "cloud") {
+                elMode.textContent = "Cloud Sync + Local Fallback";
+                elMode.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                document.getElementById("diag-cloud-detail").textContent = `เชื่อมต่อ Firebase Firestore สำเร็จ${projInfo} ข้อมูลถูกซิงก์ข้ามอุปกรณ์`;
+            } else if (syncMode === "error") {
+                elMode.textContent = "Cloud Error (Local Fallback Active)";
+                elMode.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-700";
+                document.getElementById("diag-cloud-detail").textContent = "ไม่สามารถซิงก์ Cloud ได้ชั่วคราว แต่ข้อมูลยังบันทึกในเครื่องครบถ้วน";
+            } else if (syncMode === "syncing" || syncMode === "checking") {
+                elMode.textContent = "กำลังซิงก์...";
+                elMode.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800";
+                document.getElementById("diag-cloud-detail").textContent = "กำลังติดต่อ Firebase Firestore...";
+            } else if (syncMode === "offline") {
+                elMode.textContent = "Offline Mode (Local Queue Active)";
+                elMode.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+                document.getElementById("diag-cloud-detail").textContent = "ไม่มีการเชื่อมต่อ Wi-Fi — ข้อมูลจะถูกเก็บเข้าคิวและส่งอัตโนมัติเมื่อกลับมาออนไลน์";
+            } else {
+                elMode.textContent = "Local Storage Only";
+                elMode.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+                document.getElementById("diag-cloud-detail").textContent = "ยังไม่ได้เชื่อมต่อ Cloud (หากเปิดเครื่องอื่นจะไม่เห็นข้อมูลนี้ ใช้ Backup JSON หรือวาง Firebase Config ด้านล่าง)";
+            }
+
+            const errRow = document.getElementById("diag-error-row");
+            if (lastSyncError) {
+                errRow.textContent = "ข้อผิดพลาดล่าสุด: " + lastSyncError;
+                errRow.classList.remove("hidden");
+            } else {
+                errRow.classList.add("hidden");
+            }
+
+            document.getElementById("push-cloud-btn").disabled = !cloudReady;
+            document.getElementById("pull-cloud-btn").disabled = !cloudReady;
+        }
+
+        // ==================== LOCAL STORAGE LAYER ====================
+        function saveLocalState() {
+            state.lastSavedAt = new Date().toISOString();
+            try {
+                localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+                return true;
+            } catch (e) {
+                showToast("ไม่สามารถบันทึกลง localStorage ได้ (พื้นที่อาจเต็ม)", "error");
+                return false;
+            }
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.links) && Array.isArray(parsed.categories)) {
+                    state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                    state.categories = parsed.categories;
+                    state.links = parsed.links;
+                    state.users = Array.isArray(parsed.users) ? parsed.users : [];
+                    state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+                    state.lastSavedAt = parsed.lastSavedAt || null;
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function ensureSuperAdminExists() {
+            const exists = state.users.find(u => u.id === "super-admin" || u.username === "admin");
+            if (!exists) {
+                state.users.unshift({
+                    id: "super-admin",
+                    username: "admin",
+                    displayName: "ผู้ดูแลระบบหลัก (Super Admin)",
+                    passwordHash: defaultAdminHash,
+                    role: "superadmin",
+                    isSuperAdmin: true,
+                    status: "active",
+                    permissions: { manageLinks: true, manageCategories: true, manageUsers: true, manageSettings: true, viewLogs: true },
+                    categoryScope: { mode: "all", ids: [] },
+                    lastLoginAt: null,
+                    updatedAt: new Date().toISOString()
+                });
+            }
+        }
+
+        // ==================== FIREBASE CONFIG RESOLVER ====================
+        // ค่า Config ของโปรเจกต์ electrical-dept-hub ที่ฝังไว้เพื่อให้ทุกอุปกรณ์เชื่อมต่อฐานข้อมูลเดียวกันอัตโนมัติ
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyApfQSbX4NwIsAlVYFoRhIeM7Cwm4-wpYc",
+            authDomain: "electrical-dept-hub.firebaseapp.com",
+            projectId: "electrical-dept-hub",
+            storageBucket: "electrical-dept-hub.firebasestorage.app",
+            messagingSenderId: "223505495159",
+            appId: "1:223505495159:web:564f5d836e1b2f46338272",
+            measurementId: "G-TMDY4SCRYV"
+        };
+
+        function resolveFirebaseConfig() {
+            // 1. Check custom config saved by user in localStorage
+            try {
+                const customRaw = localStorage.getItem(CUSTOM_FB_KEY);
+                if (customRaw) {
+                    const parsed = JSON.parse(customRaw);
+                    if (parsed && parsed.projectId && parsed.apiKey) return { config: parsed, source: "custom" };
+                }
+            } catch (e) {}
+
+            // 2. Use embedded project config (electrical-dept-hub) so mobile, iPad, and PC sync automatically
+            if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.projectId && DEFAULT_FIREBASE_CONFIG.apiKey) {
+                return { config: DEFAULT_FIREBASE_CONFIG, source: "embedded" };
+            }
+
+            // 3. Fallback: Check environment __firebase_config (both JSON string and Object supported)
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const cfg = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                    if (cfg && typeof cfg === 'object' && cfg.projectId && cfg.apiKey) {
+                        return { config: cfg, source: "env" };
+                    }
+                }
+            } catch (e) {
+                console.warn("Invalid __firebase_config:", e);
+            }
+            return null;
+        }
+
+        // ==================== CLOUD INITIALIZATION (STRICT ANTI-OVERWRITE) ====================
+        async function connectCloud() {
+            unsubscribers.forEach(u => { try { u(); } catch (e) {} });
+            unsubscribers = [];
+            cloudReady = false;
+
+            const resolved = resolveFirebaseConfig();
+            // ใช้ App ID คงที่สำหรับโปรเจกต์ที่ฝังไว้ เพื่อให้ Preview, มือถือ, iPad และ PC อ่าน/เขียนที่ Path เดียวกันเสมอ
+            appId = (resolved?.source === "embedded" || resolved?.source === "custom")
+                ? "electrical-hub-default"
+                : ((typeof __app_id !== 'undefined' && __app_id) ? String(__app_id) : "electrical-hub-default");
+
+            if (!resolved) {
+                setSyncStatus("local");
+                return;
+            }
+
+            setSyncStatus("syncing");
+            try {
+                const app = getApps().length ? getApps()[0] : initializeApp(resolved.config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Mandatory Auth BEFORE any Firestore read/write
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && resolved.source === "env") {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                if (!auth.currentUser) throw new Error("ยืนยันตัวตนกับ Firebase ไม่สำเร็จ");
+
+                // Server-verified check on meta/state BEFORE deciding to seed
+                let metaSnap = null;
+                let serverConfirmed = false;
+                try {
+                    metaSnap = await getDocFromServer(metaRef());
+                    serverConfirmed = true;
+                } catch (e) {
+                    try {
+                        metaSnap = await getDoc(metaRef());
+                        serverConfirmed = !metaSnap.metadata?.fromCache;
+                    } catch (e2) {
+                        serverConfirmed = false;
+                    }
+                }
+
+                const existingLinksSnap = await getDocs(linksCol());
+                const metaInitialized = metaSnap && metaSnap.exists() && metaSnap.data()?.initialized === true;
+
+                if (!metaInitialized && existingLinksSnap.empty && serverConfirmed) {
+                    // Truly brand-new empty database -> Seed safely!
+                    await pushAllStateToFirestore(true);
+                } else if ((existingLinksSnap.size > 0 || metaInitialized) && pendingQueue.length === 0) {
+                    // Database already has real data -> Pull it, NEVER overwrite with seed!
+                    await pullAllFromFirestore();
+                }
+
+                cloudReady = true;
+                attachRealtimeListeners();
+                setSyncStatus(pendingQueue.length > 0 ? "syncing" : "cloud");
+            } catch (err) {
+                console.error("Cloud connect error:", err);
+                cloudReady = false;
+                const code = err?.code || "";
+                let friendlyMsg = err?.message || "เชื่อมต่อ Firebase ไม่สำเร็จ";
+                if (code === "auth/unauthorized-domain") {
+                    friendlyMsg = "โดเมนหน้านี้ยังไม่ได้รับอนุญาตใน Firebase Authentication (หากใช้งานจริงผ่าน Firebase Hosting .web.app จะเชื่อมให้อัตโนมัติ)";
+                } else if (code === "auth/operation-not-allowed") {
+                    friendlyMsg = "กรุณาเปิดใช้งาน Anonymous Sign-in ในหน้า Authentication ของ Firebase Console";
+                } else if (code === "permission-denied") {
+                    friendlyMsg = "ไม่มีสิทธิ์อ่าน/เขียนฐานข้อมูล กรุณาตรวจสอบว่าได้กด Publish กฎ Firestore Rules แล้ว";
+                }
+                setSyncStatus("error", friendlyMsg);
+            }
+        }
+
+        async function pushAllStateToFirestore(markInit = false) {
+            const batch = writeBatch(db);
+            const now = new Date().toISOString();
+            batch.set(settingsRef(), { ...state.settings, updatedAt: now }, { merge: true });
+            state.categories.forEach(c => batch.set(doc(catsCol(), c.id), c));
+            state.links.forEach(l => batch.set(doc(linksCol(), l.id), l));
+            state.users.forEach(u => batch.set(doc(usersCol(), u.id), u));
+            batch.set(metaRef(), { initialized: true, updatedAt: now, version: 3 }, { merge: true });
+            await batch.commit();
+        }
+
+        async function pullAllFromFirestore() {
+            const [sSnap, cSnap, lSnap, uSnap, logSnap] = await Promise.all([
+                getDoc(settingsRef()),
+                getDocs(catsCol()),
+                getDocs(linksCol()),
+                getDocs(usersCol()),
+                getDocs(logsCol())
+            ]);
+
+            if (sSnap.exists()) state.settings = { ...DEFAULT_SETTINGS, ...sSnap.data() };
+            if (!cSnap.empty) {
+                state.categories = cSnap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
+            }
+            if (!lSnap.empty) {
+                state.links = lSnap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
+            }
+            if (!uSnap.empty) {
+                state.users = uSnap.docs.map(d => d.data());
+                ensureSuperAdminExists();
+            }
+            if (!logSnap.empty) {
+                state.logs = logSnap.docs.map(d => d.data())
+                    .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+                    .slice(0, MAX_LOGS);
+            }
+            saveLocalState();
+            renderAll();
+            if (currentUser) renderAdminViews();
+        }
+
+        function attachRealtimeListeners() {
+            const onErr = (err) => {
+                console.warn("Firestore listener error:", err);
+                setSyncStatus("error", err?.message || "ขาดการเชื่อมต่อ Cloud");
+            };
+
+            unsubscribers.push(onSnapshot(settingsRef(), (snap) => {
+                if (snap.exists() && !snap.metadata.fromCache && pendingQueue.length === 0) {
+                    state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+                    saveLocalState();
+                    renderAll();
+                }
+            }, onErr));
+
+            unsubscribers.push(onSnapshot(catsCol(), (snap) => {
+                if (!snap.metadata.fromCache && !snap.empty && pendingQueue.length === 0) {
+                    state.categories = snap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
+                    saveLocalState();
+                    renderAll();
+                    if (currentUser) renderAdminViews();
+                }
+            }, onErr));
+
+            unsubscribers.push(onSnapshot(linksCol(), (snap) => {
+                if (!snap.metadata.fromCache && pendingQueue.length === 0) {
+                    state.links = snap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
+                    saveLocalState();
+                    renderAll();
+                    if (currentUser) renderAdminViews();
+                }
+            }, onErr));
+
+            unsubscribers.push(onSnapshot(usersCol(), (snap) => {
+                if (!snap.metadata.fromCache && !snap.empty && pendingQueue.length === 0) {
+                    state.users = snap.docs.map(d => d.data());
+                    ensureSuperAdminExists();
+                    saveLocalState();
+                    if (currentUser) {
+                        const refreshed = state.users.find(u => u.id === currentUser.id);
+                        if (refreshed) currentUser = refreshed;
+                        renderAdminViews();
+                    }
+                }
+            }, onErr));
+
+            unsubscribers.push(onSnapshot(logsCol(), (snap) => {
+                if (!snap.metadata.fromCache) {
+                    state.logs = snap.docs.map(d => d.data())
+                        .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+                        .slice(0, MAX_LOGS);
+                    saveLocalState();
+                    if (currentUser && hasPerm("viewLogs")) renderLogsList();
+                }
+            }, onErr));
+        }
+
+        // Helper for single-document Firestore write with automatic Offline Queue & Local fallback
+        async function writeDocSafe(colFn, docId, data, colKey = "", description = "") {
+            saveLocalState();
+            const inferredKey = colKey || (colFn === linksCol ? "links" : colFn === catsCol ? "categories" : colFn === usersCol ? "users" : colFn === logsCol ? "logs" : "settings");
+
+            if (!isEffectivelyOnline() || !cloudReady || !auth?.currentUser) {
+                if (!cloudReady && isEffectivelyOnline()) {
+                    return { synced: false, mode: "local" };
+                }
+                const count = enqueuePendingOp(inferredKey, docId, "set", data, description);
+                showToast(`ไม่มีการเชื่อมต่อ Wi-Fi — บันทึกข้อมูลไว้ในเครื่องแล้ว (รอส่ง ${count} รายการ)`, "info");
+                return { synced: false, mode: "offline", queued: count };
+            }
+
+            setSyncStatus("syncing");
+            try {
+                await setDoc(doc(colFn(), docId), data);
+                const now = new Date().toISOString();
+                await setDoc(metaRef(), { initialized: true, updatedAt: now, version: 3 }, { merge: true });
+                lastSyncSuccessAt = now;
+                setSyncStatus(pendingQueue.length > 0 ? "syncing" : "cloud");
+                return { synced: true, mode: "cloud" };
+            } catch (err) {
+                console.error("Firestore write error:", err);
+                const count = enqueuePendingOp(inferredKey, docId, "set", data, description);
+                setSyncStatus(isEffectivelyOnline() ? "error" : "offline", err?.message || "เขียนข้อมูลลง Cloud ไม่สำเร็จ");
+                showToast(`บันทึกในเครื่องแล้ว (รอส่งซิงก์ ${count} รายการ)`, "info");
+                return { synced: false, mode: "error", error: err?.message || "Permission / Network error", queued: count };
+            }
+        }
+
+        async function deleteDocSafe(colFn, docId, colKey = "", description = "") {
+            saveLocalState();
+            const inferredKey = colKey || (colFn === linksCol ? "links" : colFn === catsCol ? "categories" : colFn === usersCol ? "users" : "logs");
+
+            if (!isEffectivelyOnline() || !cloudReady || !auth?.currentUser) {
+                if (!cloudReady && isEffectivelyOnline()) {
+                    return { synced: false, mode: "local" };
+                }
+                const count = enqueuePendingOp(inferredKey, docId, "delete", null, description);
+                showToast(`ไม่มีการเชื่อมต่อ Wi-Fi — บันทึกการลบไว้ในเครื่องแล้ว (รอส่ง ${count} รายการ)`, "info");
+                return { synced: false, mode: "offline", queued: count };
+            }
+
+            setSyncStatus("syncing");
+            try {
+                await deleteDoc(doc(colFn(), docId));
+                const now = new Date().toISOString();
+                await setDoc(metaRef(), { initialized: true, updatedAt: now, version: 3 }, { merge: true });
+                lastSyncSuccessAt = now;
+                setSyncStatus(pendingQueue.length > 0 ? "syncing" : "cloud");
+                return { synced: true, mode: "cloud" };
+            } catch (err) {
+                console.error("Firestore delete error:", err);
+                const count = enqueuePendingOp(inferredKey, docId, "delete", null, description);
+                setSyncStatus(isEffectivelyOnline() ? "error" : "offline", err?.message || "ลบข้อมูลบน Cloud ไม่สำเร็จ");
+                return { synced: false, mode: "error", error: err?.message, queued: count };
+            }
+        }
+
+        async function recordLog(actionType, detail) {
+            const logEntry = {
+                id: "log-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                timestamp: new Date().toISOString(),
+                username: currentUser ? currentUser.username : "system",
+                displayName: currentUser ? currentUser.displayName : "ระบบ",
+                roleLabel: currentUser ? getRoleLabel(currentUser.role, currentUser.isSuperAdmin) : "ระบบ",
+                actionType,
+                detail
+            };
+            state.logs.unshift(logEntry);
+            if (state.logs.length > MAX_LOGS) state.logs = state.logs.slice(0, MAX_LOGS);
+            saveLocalState();
+            if (cloudReady && auth?.currentUser) {
+                try { await setDoc(doc(logsCol(), logEntry.id), logEntry); } catch (e) {}
+            }
+        }
+
+        window.retryCloudSync = () => connectCloud();
+
+        window.pushLocalToCloud = async () => {
+            if (!cloudReady) return showToast("ยังไม่ได้เชื่อมต่อ Cloud", "error");
+            setSyncStatus("syncing");
+            try {
+                await pushAllStateToFirestore(true);
+                setSyncStatus("cloud");
+                showToast("ซิงก์ข้อมูลทั้งหมดขึ้น Cloud เรียบร้อยแล้ว ✓", "success");
+            } catch (err) {
+                setSyncStatus("error", err?.message || "Push ไม่สำเร็จ");
+                showToast("ซิงก์ขึ้น Cloud ไม่สำเร็จ: " + (err?.message || ""), "error");
+            }
+        };
+
+        window.pullCloudToLocal = async () => {
+            if (!cloudReady) return showToast("ยังไม่ได้เชื่อมต่อ Cloud", "error");
+            setSyncStatus("syncing");
+            try {
+                await pullAllFromFirestore();
+                setSyncStatus("cloud");
+                showToast("ดึงข้อมูลล่าสุดจาก Cloud สำเร็จแล้ว ✓", "success");
+            } catch (err) {
+                setSyncStatus("error", err?.message || "Pull ไม่สำเร็จ");
+                showToast("ดึงข้อมูลจาก Cloud ไม่สำเร็จ: " + (err?.message || ""), "error");
+            }
+        };
+
+        window.saveCustomFirebaseConfig = () => {
+            const raw = document.getElementById("custom-firebase-config-input").value.trim();
+            if (!raw) return showToast("กรุณาวาง JSON Config ก่อนบันทึก", "error");
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) return showToast("JSON ต้องมี apiKey และ projectId", "error");
+                localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
+                showToast("บันทึก Firebase Config แล้ว กำลังเชื่อมต่อ...", "info");
+                connectCloud();
+            } catch (e) {
+                showToast("รูปแบบ JSON ไม่ถูกต้อง", "error");
+            }
+        };
+
+        window.clearCustomFirebaseConfig = () => {
+            localStorage.removeItem(CUSTOM_FB_KEY);
+            document.getElementById("custom-firebase-config-input").value = "";
+            showToast("ล้างค่า Firebase Config ที่กำหนดเองแล้ว", "info");
+            connectCloud();
+        };
+
+        // ==================== INITIALIZATION ====================
+        function hydrateStaticIcons() {
+            document.getElementById("banner-icon").innerHTML = svg("megaphone", "w-4 h-4");
+            document.getElementById("header-logo-icon").innerHTML = svg("zap", "w-7 h-7 sm:w-8 sm:h-8 text-white");
+            document.getElementById("admin-btn-icon").innerHTML = svg("shield-check", "w-4 h-4");
+            document.getElementById("pinned-header-icon").innerHTML = svg("pin", "w-4 h-4");
+            document.getElementById("search-icon-slot").innerHTML = svg("search", "w-5 h-5");
+            document.getElementById("clear-search-btn").innerHTML = svg("x-circle", "w-5 h-5");
+            document.getElementById("empty-state-icon").innerHTML = svg("search", "w-8 h-8");
+            document.getElementById("reset-filter-icon").innerHTML = svg("rotate-ccw", "w-4 h-4");
+            document.getElementById("login-lock-icon").innerHTML = svg("lock", "w-5 h-5");
+            document.getElementById("login-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("login-eye-btn").innerHTML = svg("eye", "w-5 h-5");
+            document.getElementById("login-submit-icon").innerHTML = svg("log-in", "w-4 h-4");
+            document.getElementById("admin-header-icon").innerHTML = svg("settings", "w-5 h-5");
+            document.getElementById("logout-icon").innerHTML = svg("log-out", "w-4 h-4");
+            document.getElementById("admin-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("tab-btn-links").innerHTML = `${svg("link", "w-4 h-4")} จัดการลิงก์`;
+            document.getElementById("tab-btn-categories").innerHTML = `${svg("folder", "w-4 h-4")} หมวดหมู่`;
+            document.getElementById("tab-btn-users").innerHTML = `${svg("users", "w-4 h-4")} จัดการผู้ใช้งาน`;
+            document.getElementById("tab-btn-logs").innerHTML = `${svg("history", "w-4 h-4")} ประวัติการทำงาน`;
+            document.getElementById("tab-btn-settings").innerHTML = `${svg("settings", "w-4 h-4")} ตั้งค่า & ข้อมูล`;
+            document.getElementById("add-link-btn-icon").innerHTML = svg("plus", "w-4 h-4");
+            document.getElementById("link-form-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("user-tip-icon").innerHTML = svg("shield", "w-5 h-5");
+            document.getElementById("add-user-btn-icon").innerHTML = svg("plus", "w-4 h-4");
+            document.getElementById("user-form-close-icon").innerHTML = svg("x", "w-5 h-5");
+            document.getElementById("user-pass-eye").innerHTML = svg("eye", "w-4 h-4");
+            document.getElementById("diag-icon").innerHTML = svg("database", "w-4 h-4");
+            document.getElementById("confirm-icon").innerHTML = svg("alert-triangle", "w-6 h-6");
+            document.getElementById("status-modal-icon").innerHTML = svg("wifi", "w-5 h-5");
+            document.getElementById("status-modal-close-icon").innerHTML = svg("x", "w-5 h-5");
+        }
+
+        async function initApp() {
+            hydrateStaticIcons();
+            updateClock();
+            setInterval(updateClock, 1000);
+            document.getElementById("footer-year").textContent = new Date().getFullYear() + 543;
+
+            defaultAdminHash = await hashPassword("9921");
+
+            // 1. Load pending queue & localStorage immediately (Zero flicker!)
+            loadPendingQueue();
+            const hasLocal = loadLocalState();
+            if (!hasLocal) {
+                state.settings = { ...DEFAULT_SETTINGS };
+                state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                state.links = JSON.parse(JSON.stringify(DEFAULT_LINKS));
+                state.users = [];
+                state.logs = [];
+                ensureSuperAdminExists();
+                saveLocalState();
+            } else {
+                ensureSuperAdminExists();
+            }
+
+            // Restore login session from sessionStorage
+            try {
+                const rawSess = sessionStorage.getItem(SESSION_KEY);
+                if (rawSess) {
+                    const parsed = JSON.parse(rawSess);
+                    const found = state.users.find(u => u.id === parsed.id && u.status !== "suspended");
+                    if (found) {
+                        currentUser = found;
+                        document.getElementById("admin-btn-label").textContent = `หลังบ้าน (${found.username})`;
+                    }
+                }
+            } catch (e) {}
+
+            // Populate custom Firebase config textarea if exists
+            try {
+                const savedFb = localStorage.getItem(CUSTOM_FB_KEY);
+                if (savedFb) document.getElementById("custom-firebase-config-input").value = savedFb;
+            } catch (e) {}
+
+            renderAll();
+            setSyncStatus(navigator.onLine ? "checking" : "offline");
+
+            // 2. Attach network reconnection listeners
+            window.addEventListener("online", async () => {
+                if (simulatedOffline) return;
+                showToast("ตรวจพบการเชื่อมต่อ Wi-Fi — กำลังตรวจสอบและส่งข้อมูลที่ค้าง...", "info");
+                if (!cloudReady) await connectCloud();
+                if (pendingQueue.length > 0) await flushPendingQueue(true);
+                else setSyncStatus(cloudReady ? "cloud" : "local");
+            });
+
+            window.addEventListener("offline", () => {
+                setSyncStatus("offline");
+                showToast("ไม่มีการเชื่อมต่อ Wi-Fi — ระบบเปลี่ยนเป็นโหมดเก็บข้อมูลในเครื่องอัตโนมัติ", "info");
+            });
+
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible" && isEffectivelyOnline() && pendingQueue.length > 0 && cloudReady) {
+                    flushPendingQueue(true);
+                }
+            });
+
+            window.addEventListener("focus", () => {
+                if (isEffectivelyOnline() && pendingQueue.length > 0 && cloudReady) {
+                    flushPendingQueue(true);
+                }
+            });
+
+            // Background reconnect probe every 10 seconds when offline or queue non-empty
+            reconnectTimer = setInterval(async () => {
+                if (simulatedOffline) return;
+                if (navigator.onLine && pendingQueue.length > 0) {
+                    if (!cloudReady) await connectCloud();
+                    if (cloudReady) await flushPendingQueue(true);
+                }
+            }, 10000);
+
+            // 3. Connect Cloud Firestore (flush any pending offline items BEFORE pulling remote state)
+            await connectCloud();
+            if (cloudReady && pendingQueue.length > 0 && isEffectivelyOnline()) {
+                await flushPendingQueue(true);
+            }
+        }
+
+        function sanitizeUrl(url) {
+            const res = normalizeUrl(url);
+            return res.ok ? res.url : "#";
+        }
+
+        // ==================== CLOCK ====================
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("live-date").textContent = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById("live-time").textContent = `เวลา ${now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} น.`;
+        }
+
+        // ==================== PUBLIC RENDER ====================
+        function renderAll() {
+            document.getElementById("site-title").textContent = state.settings.title || DEFAULT_SETTINGS.title;
+            document.getElementById("site-subtitle").textContent = state.settings.subtitle || "";
+            
+            const banner = document.getElementById("announcement-banner");
+            if (state.settings.bannerEnabled && (state.settings.announcement || "").trim() !== "") {
+                document.getElementById("banner-text").textContent = state.settings.announcement;
+                banner.classList.remove("hidden");
+            } else {
+                banner.classList.add("hidden");
+            }
+
+            renderCategories();
+            renderPinnedLinks();
+            renderLinksGrid();
+        }
+
+        function getCategoryName(catId) {
+            const cat = state.categories.find(c => c.id === catId);
+            return cat ? cat.name : "ทั่วไป";
+        }
+
+        function renderCategories() {
+            const container = document.getElementById("category-tabs");
+            const allCount = state.links.length;
+            document.getElementById("total-links-count").textContent = `ทั้งหมด ${allCount} รายการ`;
+
+            let html = `<button onclick="selectCategory('all')" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 shrink-0 cursor-pointer ${activeCategory === 'all' ? 'bg-brand-navy text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}"><span>ทั้งหมด</span><span class="px-2 py-0.5 rounded-full text-xs ${activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${allCount}</span></button>`;
+
+            state.categories.forEach(cat => {
+                const count = state.links.filter(l => l.categoryId === cat.id).length;
+                const isActive = activeCategory === cat.id;
+                html += `<button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 shrink-0 cursor-pointer ${isActive ? 'bg-brand-blue text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${svg(cat.icon || 'folder', 'w-4 h-4')}<span>${escapeHtml(cat.name)}</span><span class="px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span></button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'urgent') return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-50 text-red-600 border border-red-100">ด่วน/สำคัญ</span>`;
+            if (status === 'sample') return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70">ตัวอย่าง</span>`;
+            if (status === 'maintenance') return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">ปิดปรับปรุง</span>`;
+            return '';
+        }
+
+        function renderPinnedLinks() {
+            const section = document.getElementById("pinned-section");
+            const grid = document.getElementById("pinned-grid");
+            const pinned = [...state.links].filter(l => l.pinned).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            if (pinned.length === 0 || searchQuery !== "" || activeCategory !== "all") {
+                section.classList.add("hidden");
+                return;
+            }
+            section.classList.remove("hidden");
+            grid.innerHTML = pinned.map(link => `
+                <a href="${sanitizeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-white to-blue-50/40 rounded-2xl p-4 border border-blue-200/80 shadow-sm card-hover flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition">${svg(link.icon || 'zap', 'w-5 h-5')}</div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-bold text-brand-navy truncate group-hover:text-brand-blue transition">${escapeHtml(link.title)}</h3>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(getCategoryName(link.categoryId))}</p>
+                    </div>
+                    <span class="text-slate-400 group-hover:text-brand-blue shrink-0">${svg('external-link', 'w-4 h-4')}</span>
+                </a>
+            `).join("");
+        }
+
+        function renderLinksGrid() {
+            const grid = document.getElementById("links-grid");
+            const emptyState = document.getElementById("empty-state");
+            let filtered = [...state.links].sort((a, b) => (a.order || 0) - (b.order || 0));
+            if (activeCategory !== "all") filtered = filtered.filter(l => l.categoryId === activeCategory);
+            if (searchQuery.trim() !== "") {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(l =>
+                    (l.title || "").toLowerCase().includes(q) ||
+                    (l.description || "").toLowerCase().includes(q) ||
+                    (l.url || "").toLowerCase().includes(q) ||
+                    getCategoryName(l.categoryId).toLowerCase().includes(q)
+                );
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+            grid.innerHTML = filtered.map(link => {
+                const isMaint = link.status === 'maintenance';
+                const encodedUrl = encodeURIComponent(sanitizeUrl(link.url)).replace(/'/g, "%27");
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover flex flex-col justify-between h-full">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="w-11 h-11 rounded-xl ${isMaint ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-blue-50 text-brand-blue border-blue-100'} flex items-center justify-center shrink-0 border">${svg(link.icon || 'link', 'w-5 h-5')}</div>
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    ${link.pinned ? `<span title="ปักหมุด" class="p-1 rounded-md bg-amber-50 text-amber-500 border border-amber-100">${svg('pin', 'w-3.5 h-3.5')}</span>` : ''}
+                                    ${getStatusBadge(link.status)}
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold text-brand-sky uppercase tracking-wide">${escapeHtml(getCategoryName(link.categoryId))}</span>
+                            <h3 class="text-base font-bold text-brand-navy leading-snug mt-0.5 mb-1.5">${escapeHtml(link.title)}</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(link.description || 'ไม่มีคำอธิบายเพิ่มเติม')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pt-3.5 border-t border-slate-100">
+                            <a href="${sanitizeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${isMaint ? 'bg-slate-100 text-slate-400 pointer-events-none' : 'bg-brand-blue hover:bg-blue-700 text-white shadow-sm'}">
+                                <span>เปิดใช้งาน</span>${svg('external-link', 'w-4 h-4')}
+                            </a>
+                            <button onclick="copyLinkUrl(decodeURIComponent('${encodedUrl}'))" title="คัดลอกลิงก์" class="p-2.5 rounded-xl border border-slate-200 text-slate-500 hover:text-brand-blue hover:bg-blue-50 hover:border-blue-200 transition cursor-pointer shrink-0">${svg('copy', 'w-4 h-4')}</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ==================== PUBLIC ACTIONS ====================
+        window.selectCategory = (catId) => { activeCategory = catId; renderAll(); };
+        window.handleSearch = () => {
+            searchQuery = document.getElementById("search-input").value;
+            document.getElementById("clear-search-btn").classList.toggle("hidden", !searchQuery);
+            renderPinnedLinks(); renderLinksGrid();
+        };
+        window.clearSearch = () => {
+            document.getElementById("search-input").value = "";
+            searchQuery = "";
+            document.getElementById("clear-search-btn").classList.add("hidden");
+            renderPinnedLinks(); renderLinksGrid();
+        };
+        window.resetFilters = () => { activeCategory = "all"; clearSearch(); renderAll(); };
+        window.copyLinkUrl = (url) => {
+            const ta = document.createElement("textarea");
+            ta.value = sanitizeUrl(url); ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); showToast("คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว ✓", "success"); }
+            catch (e) { showToast("ไม่สามารถคัดลอกลิงก์ได้", "error"); }
+            document.body.removeChild(ta);
+        };
+
+        // ==================== AUTHENTICATION ====================
+        window.openAdminModal = () => {
+            if (currentUser) {
+                document.getElementById("admin-modal").classList.remove("hidden");
+                setupAdminUIForRole();
+                renderAdminViews();
+            } else {
+                document.getElementById("login-username").value = "";
+                document.getElementById("login-password").value = "";
+                document.getElementById("login-error-msg").classList.add("hidden");
+                document.getElementById("login-modal").classList.remove("hidden");
+                setTimeout(() => document.getElementById("login-password").focus(), 100);
+            }
+        };
+        window.closeLoginModal = () => document.getElementById("login-modal").classList.add("hidden");
+
+        window.toggleInputPassword = (inputId, btnId) => {
+            const inp = document.getElementById(inputId);
+            const btn = document.getElementById(btnId);
+            if (inp.type === "password") { inp.type = "text"; btn.innerHTML = svg("eye-off", "w-4 h-4"); }
+            else { inp.type = "password"; btn.innerHTML = svg("eye", "w-4 h-4"); }
+        };
+
+        window.submitAdminLogin = async (e) => {
+            e.preventDefault();
+            const rawUser = document.getElementById("login-username").value.trim().toLowerCase();
+            const rawPass = document.getElementById("login-password").value;
+            const errEl = document.getElementById("login-error-msg");
+            const showErr = (msg) => { errEl.textContent = msg; errEl.classList.remove("hidden"); };
+
+            const targetUsername = rawUser === "" ? "admin" : rawUser;
+            const userObj = state.users.find(u => (u.username || "").toLowerCase() === targetUsername);
+
+            if (!userObj) return showErr("ไม่พบชื่อผู้ใช้งานนี้ในระบบ");
+            if (userObj.status === "suspended") return showErr("บัญชีนี้ถูกระงับการใช้งานชั่วคราว กรุณาติดต่อผู้ดูแลระบบหลัก");
+
+            const passHash = await hashPassword(rawPass);
+            if (userObj.passwordHash !== passHash) return showErr("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
+
+            userObj.lastLoginAt = new Date().toISOString();
+            currentUser = userObj;
+            try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: userObj.id })); } catch (e) {}
+
+            await writeDocSafe(usersCol, userObj.id, userObj);
+            await recordLog("auth", `เข้าสู่ระบบหลังบ้าน (${userObj.username})`);
+
+            closeLoginModal();
+            document.getElementById("admin-modal").classList.remove("hidden");
+            document.getElementById("admin-btn-label").textContent = `หลังบ้าน (${userObj.username})`;
+            setupAdminUIForRole();
+            showToast(`ยินดีต้อนรับ ${userObj.displayName}`, "success");
+        };
+
+        window.closeAdminModal = () => {
+            document.getElementById("admin-modal").classList.add("hidden");
+            closeLinkForm(); closeUserForm();
+        };
+
+        window.logoutAdmin = async () => {
+            if (currentUser) await recordLog("auth", `ออกจากระบบ (${currentUser.username})`);
+            currentUser = null;
+            try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+            document.getElementById("admin-btn-label").textContent = "จัดการหลังบ้าน";
+            closeAdminModal();
+            showToast("ออกจากระบบหลังบ้านแล้ว", "info");
+        };
+
+        function setupAdminUIForRole() {
+            document.getElementById("current-user-display").textContent = `${currentUser.displayName} (@${currentUser.username})`;
+            document.getElementById("current-user-role-badge").textContent = getRoleLabel(currentUser.role, currentUser.isSuperAdmin);
+
+            const tabRules = {
+                links: hasPerm("manageLinks"),
+                categories: hasPerm("manageCategories"),
+                users: hasPerm("manageUsers"),
+                logs: hasPerm("viewLogs"),
+                settings: hasPerm("manageSettings")
+            };
+
+            let firstAllowed = null;
+            Object.entries(tabRules).forEach(([tab, allowed]) => {
+                document.getElementById(`tab-btn-${tab}`).classList.toggle("hidden", !allowed);
+                if (allowed && !firstAllowed) firstAllowed = tab;
+            });
+
+            document.getElementById("super-admin-pass-form").classList.toggle("hidden", !currentUser.isSuperAdmin);
+            document.getElementById("clear-logs-btn").classList.toggle("hidden", !currentUser.isSuperAdmin);
+            document.getElementById("reset-default-btn").classList.toggle("hidden", !currentUser.isSuperAdmin);
+
+            if (firstAllowed) switchAdminTab(firstAllowed);
+            updateDiagnosticsUI();
+        }
+
+        window.switchAdminTab = (tabName) => {
+            ["links", "categories", "users", "logs", "settings"].forEach(t => {
+                document.getElementById(`admin-tab-${t}`).classList.add("hidden");
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove("border-brand-blue", "text-brand-blue", "font-semibold");
+                btn.classList.add("border-transparent", "text-slate-500", "font-medium");
+            });
+            document.getElementById(`admin-tab-${tabName}`).classList.remove("hidden");
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add("border-brand-blue", "text-brand-blue", "font-semibold");
+            activeBtn.classList.remove("border-transparent", "text-slate-500", "font-medium");
+            renderAdminViews();
+        };
+
+        function renderAdminViews() {
+            if (hasPerm("manageLinks")) renderAdminLinksList();
+            if (hasPerm("manageCategories")) renderAdminCategoriesList();
+            if (hasPerm("manageUsers")) renderAdminUsersList();
+            if (hasPerm("viewLogs")) renderLogsList();
+            if (hasPerm("manageSettings")) {
+                document.getElementById("setting-title").value = state.settings.title || "";
+                document.getElementById("setting-subtitle").value = state.settings.subtitle || "";
+                document.getElementById("setting-announcement").value = state.settings.announcement || "";
+                document.getElementById("setting-banner-enabled").checked = !!state.settings.bannerEnabled;
+                updateDiagnosticsUI();
+            }
+        }
+
+        // ==================== TAB 1: LINKS CRUD (PER-DOC PERSISTENCE) ====================
+        function renderAdminLinksList() {
+            const filterSel = document.getElementById("admin-link-filter-cat");
+            const prevFilter = filterSel.value || "all";
+            filterSel.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` + state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+            filterSel.value = state.categories.some(c => c.id === prevFilter) ? prevFilter : "all";
+
+            const scopeNote = document.getElementById("admin-links-scope-note");
+            if (!currentUser.isSuperAdmin && currentUser.categoryScope?.mode === "specific") {
+                const names = (currentUser.categoryScope.ids || []).map(getCategoryName).join(", ");
+                scopeNote.textContent = `ขอบเขตที่คุณดูแลได้: ${names || 'ยังไม่ได้กำหนด'}`;
+            } else {
+                scopeNote.textContent = "คุณมีสิทธิ์จัดการลิงก์ได้ทุกหมวดหมู่";
+            }
+
+            let sorted = [...state.links].sort((a, b) => (a.order || 0) - (b.order || 0));
+            if (filterSel.value !== "all") sorted = sorted.filter(l => l.categoryId === filterSel.value);
+            document.getElementById("admin-links-count").textContent = sorted.length;
+
+            const list = document.getElementById("admin-links-list");
+            if (sorted.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-xl p-8 text-center text-slate-400 text-sm border border-dashed border-slate-300">ไม่มีรายการลิงก์ในตัวกรองนี้</div>`;
+                return;
+            }
+
+            list.innerHTML = sorted.map((link, idx) => {
+                const allowed = canManageCategory(link.categoryId);
+                return `
+                    <div class="bg-white rounded-xl p-3.5 border ${allowed ? 'border-slate-200' : 'border-slate-200/60 bg-slate-50/70'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">${svg(link.icon || 'link', 'w-5 h-5')}</div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-bold text-sm text-brand-navy truncate">${escapeHtml(link.title)}</span>
+                                    ${link.pinned ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">ปักหมุด</span>` : ''}
+                                    ${getStatusBadge(link.status)}
+                                    ${!allowed ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-medium inline-flex items-center gap-1">${svg('lock', 'w-3 h-3')} นอกขอบเขต</span>` : ''}
+                                </div>
+                                <div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(getCategoryName(link.categoryId))} • แก้ไขล่าสุดโดย: <span class="font-medium text-slate-700">${escapeHtml(link.updatedBy || 'admin')}</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-1.5 shrink-0 border-t sm:border-none pt-2 sm:pt-0 border-slate-100">
+                            ${allowed ? `
+                                <button onclick="moveLink('${link.id}', -1)" ${idx === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-up', 'w-4 h-4')}</button>
+                                <button onclick="moveLink('${link.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''} title="เลื่อนลง" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-down', 'w-4 h-4')}</button>
+                                <button onclick="togglePinLink('${link.id}')" title="ปักหมุด" class="p-2 rounded-lg ${link.pinned ? 'bg-amber-50 text-amber-600' : 'text-slate-400 hover:bg-slate-100'} cursor-pointer">${svg('pin', 'w-4 h-4')}</button>
+                                <button onclick="editLink('${link.id}')" title="แก้ไข" class="p-2 rounded-lg bg-blue-50 text-brand-blue hover:bg-blue-100 cursor-pointer">${svg('pencil', 'w-4 h-4')}</button>
+                                <button onclick="confirmDeleteLink('${link.id}')" title="ลบ" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer">${svg('trash-2', 'w-4 h-4')}</button>
+                            ` : `<span class="text-xs text-slate-400 px-2">ดูได้อย่างเดียว</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+        window.renderAdminLinksList = renderAdminLinksList;
+
+        window.openLinkForm = (linkObj = null) => {
+            const allowedCats = state.categories.filter(c => canManageCategory(c.id));
+            if (allowedCats.length === 0) return showToast("คุณไม่มีสิทธิ์จัดการหมวดหมู่ใดเลย", "error");
+
+            document.getElementById("form-link-category").innerHTML = allowedCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+            const container = document.getElementById("link-form-container");
+            if (linkObj) {
+                if (!canManageCategory(linkObj.categoryId)) return showToast("ลิงก์นี้อยู่นอกขอบเขตหมวดหมู่ที่คุณดูแล", "error");
+                document.getElementById("link-form-title").textContent = "แก้ไขลิงก์";
+                document.getElementById("form-link-id").value = linkObj.id;
+                document.getElementById("form-link-title").value = linkObj.title;
+                document.getElementById("form-link-url").value = linkObj.url;
+                document.getElementById("form-link-category").value = linkObj.categoryId;
+                document.getElementById("form-link-icon").value = linkObj.icon || "zap";
+                document.getElementById("form-link-status").value = linkObj.status || "normal";
+                document.getElementById("form-link-desc").value = linkObj.description || "";
+                document.getElementById("form-link-pinned").checked = !!linkObj.pinned;
+            } else {
+                document.getElementById("link-form-title").textContent = "เพิ่มลิงก์ใหม่";
+                document.getElementById("link-form").reset();
+                document.getElementById("form-link-id").value = "";
+            }
+            container.classList.remove("hidden");
+            container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        window.closeLinkForm = () => document.getElementById("link-form-container").classList.add("hidden");
+
+        window.saveLinkForm = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("save-link-submit-btn");
+            const id = document.getElementById("form-link-id").value;
+            const title = document.getElementById("form-link-title").value.trim();
+            const rawUrl = document.getElementById("form-link-url").value;
+            const categoryId = document.getElementById("form-link-category").value;
+            const icon = document.getElementById("form-link-icon").value;
+            const status = document.getElementById("form-link-status").value;
+            const description = document.getElementById("form-link-desc").value.trim();
+            const pinned = document.getElementById("form-link-pinned").checked;
+
+            if (!title) return showToast("กรุณากรอกชื่อระบบ / ลิงก์", "error");
+            const urlCheck = normalizeUrl(rawUrl);
+            if (!urlCheck.ok) return showToast(urlCheck.error, "error");
+            if (!canManageCategory(categoryId)) return showToast("คุณไม่มีสิทธิ์จัดการหมวดหมู่นี้", "error");
+
+            btn.disabled = true;
+            btn.textContent = "กำลังบันทึก...";
+
+            const now = new Date().toISOString();
+            let targetObj;
+            if (id) {
+                const idx = state.links.findIndex(l => l.id === id);
+                if (idx === -1) { btn.disabled = false; btn.textContent = "บันทึกข้อมูล"; return showToast("ไม่พบลิงก์ที่ต้องการแก้ไข", "error"); }
+                targetObj = { ...state.links[idx], title, url: urlCheck.url, categoryId, icon, status, description, pinned, updatedBy: currentUser.username, updatedAt: now };
+                state.links[idx] = targetObj;
+            } else {
+                const newOrder = state.links.length > 0 ? Math.max(...state.links.map(l => l.order || 0)) + 1 : 1;
+                targetObj = { id: "l-" + Date.now() + "-" + Math.floor(Math.random() * 100), title, url: urlCheck.url, categoryId, icon, status, description, pinned, order: newOrder, updatedBy: currentUser.username, updatedAt: now };
+                state.links.push(targetObj);
+            }
+
+            const result = await writeDocSafe(linksCol, targetObj.id, targetObj);
+            await recordLog("link", `${id ? 'แก้ไข' : 'เพิ่ม'}ลิงก์ "${title}"`);
+
+            btn.disabled = false;
+            btn.textContent = "บันทึกข้อมูล";
+
+            renderAll();
+            renderAdminLinksList();
+            closeLinkForm();
+
+            if (result.synced) showToast("บันทึกลิงก์ลง Cloud แล้ว ✓", "success");
+            else if (result.mode === "local") showToast("บันทึกลิงก์ในเครื่องแล้ว (Local) ✓", "info");
+            else if (result.mode !== "offline") showToast(`บันทึกในเครื่องแล้ว แต่ซิงก์ Cloud ไม่สำเร็จ: ${result.error || 'กรุณาลองใหม่'}`, "error");
+        };
+
+        window.editLink = (id) => { const l = state.links.find(x => x.id === id); if (l) openLinkForm(l); };
+
+        window.togglePinLink = async (id) => {
+            const l = state.links.find(x => x.id === id);
+            if (!l || !canManageCategory(l.categoryId)) return;
+            l.pinned = !l.pinned; l.updatedBy = currentUser.username; l.updatedAt = new Date().toISOString();
+            const res = await writeDocSafe(linksCol, l.id, l);
+            await recordLog("link", `${l.pinned ? 'ปักหมุด' : 'เลิกปักหมุด'}ลิงก์ "${l.title}"`);
+            renderAll(); renderAdminLinksList();
+            showToast(res.synced ? "อัปเดตหมุดลง Cloud แล้ว ✓" : "อัปเดตหมุดในเครื่องแล้ว ✓", res.synced ? "success" : "info");
+        };
+
+        window.moveLink = async (id, dir) => {
+            const sorted = [...state.links].sort((a, b) => (a.order || 0) - (b.order || 0));
+            const i = sorted.findIndex(x => x.id === id), t = i + dir;
+            if (t < 0 || t >= sorted.length) return;
+            const tmp = sorted[i].order || i; sorted[i].order = sorted[t].order || t; sorted[t].order = tmp;
+            sorted[i].updatedAt = sorted[t].updatedAt = new Date().toISOString();
+            state.links = sorted;
+            await writeDocSafe(linksCol, sorted[i].id, sorted[i]);
+            await writeDocSafe(linksCol, sorted[t].id, sorted[t]);
+            renderAll(); renderAdminLinksList();
+        };
+
+        window.confirmDeleteLink = (id) => {
+            const l = state.links.find(x => x.id === id);
+            if (!l || !canManageCategory(l.categoryId)) return;
+            openConfirmModal("ยืนยันการลบลิงก์", `ต้องการลบลิงก์ "${l.title}" ใช่หรือไม่?`, async () => {
+                state.links = state.links.filter(x => x.id !== id);
+                const res = await deleteDocSafe(linksCol, id);
+                await recordLog("link", `ลบลิงก์ "${l.title}"`);
+                renderAll(); renderAdminLinksList();
+                showToast(res.synced ? "ลบลิงก์จาก Cloud แล้ว ✓" : "ลบลิงก์ในเครื่องแล้ว ✓", "success");
+            });
+        };
+
+        // ==================== TAB 2: CATEGORIES CRUD ====================
+        function renderAdminCategoriesList() {
+            const list = document.getElementById("admin-categories-list");
+            list.innerHTML = state.categories.map((cat, idx) => {
+                const count = state.links.filter(l => l.categoryId === cat.id).length;
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-brand-blue shrink-0">${svg(cat.icon || 'folder', 'w-4 h-4')}</span>
+                            <span class="font-medium text-sm text-slate-800 truncate">${escapeHtml(cat.name)}</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${count} ลิงก์</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="moveCategory('${cat.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-up', 'w-4 h-4')}</button>
+                            <button onclick="moveCategory('${cat.id}', 1)" ${idx === state.categories.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">${svg('arrow-down', 'w-4 h-4')}</button>
+                            <button onclick="editCategory('${cat.id}')" class="p-1.5 rounded-lg text-brand-blue hover:bg-blue-50 cursor-pointer">${svg('pencil', 'w-4 h-4')}</button>
+                            <button onclick="requestDeleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer">${svg('trash-2', 'w-4 h-4')}</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.saveCategoryForm = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("form-cat-id").value;
+            const name = document.getElementById("form-cat-name").value.trim();
+            const icon = document.getElementById("form-cat-icon").value;
+            if (!name) return;
+
+            const now = new Date().toISOString();
+            let obj;
+            if (id) {
+                const c = state.categories.find(x => x.id === id);
+                if (!c) return;
+                c.name = name; c.icon = icon; c.updatedAt = now; obj = c;
+            } else {
+                const order = state.categories.length > 0 ? Math.max(...state.categories.map(c => c.order || 0)) + 1 : 1;
+                obj = { id: "cat-" + Date.now(), name, icon, order, updatedAt: now };
+                state.categories.push(obj);
+            }
+            const res = await writeDocSafe(catsCol, obj.id, obj);
+            await recordLog("category", `${id ? 'แก้ไข' : 'เพิ่ม'}หมวดหมู่ "${name}"`);
+            resetCategoryForm();
+            renderAll(); renderAdminCategoriesList();
+            showToast(res.synced ? "บันทึกหมวดหมู่ลง Cloud แล้ว ✓" : "บันทึกหมวดหมู่ในเครื่องแล้ว ✓", res.synced ? "success" : "info");
+        };
+
+        window.editCategory = (id) => {
+            const c = state.categories.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById("form-cat-id").value = c.id;
+            document.getElementById("form-cat-name").value = c.name;
+            document.getElementById("form-cat-icon").value = c.icon || "folder";
+            document.getElementById("cat-submit-btn").textContent = "บันทึกการแก้ไข";
+            document.getElementById("cat-cancel-edit-btn").classList.remove("hidden");
+        };
+
+        window.resetCategoryForm = () => {
+            document.getElementById("category-form").reset();
+            document.getElementById("form-cat-id").value = "";
+            document.getElementById("cat-submit-btn").textContent = "เพิ่มหมวด";
+            document.getElementById("cat-cancel-edit-btn").classList.add("hidden");
+        };
+
+        window.moveCategory = async (id, dir) => {
+            const i = state.categories.findIndex(x => x.id === id), t = i + dir;
+            if (t < 0 || t >= state.categories.length) return;
+            [state.categories[i], state.categories[t]] = [state.categories[t], state.categories[i]];
+            state.categories.forEach((c, idx) => { c.order = idx + 1; });
+            await writeDocSafe(catsCol, state.categories[i].id, state.categories[i]);
+            await writeDocSafe(catsCol, state.categories[t].id, state.categories[t]);
+            renderAll(); renderAdminCategoriesList();
+        };
+
+        window.requestDeleteCategory = (catId) => {
+            const count = state.links.filter(l => l.categoryId === catId).length;
+            const cat = state.categories.find(c => c.id === catId);
+            if (!cat) return;
+            if (state.categories.length <= 1) return showToast("ต้องมีอย่างน้อย 1 หมวดหมู่ในระบบ", "error");
+
+            if (count > 0) {
+                pendingDeleteCatId = catId;
+                document.getElementById("move-cat-msg").textContent = `หมวด "${cat.name}" มีลิงก์อยู่ ${count} รายการ กรุณาเลือกหมวดหมู่ปลายทางเพื่อย้ายลิงก์ก่อนลบ`;
+                document.getElementById("move-cat-target").innerHTML = state.categories.filter(c => c.id !== catId).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+                document.getElementById("move-cat-modal").classList.remove("hidden");
+            } else {
+                openConfirmModal("ยืนยันการลบหมวดหมู่", `ต้องการลบหมวดหมู่ "${cat.name}" ใช่หรือไม่?`, async () => {
+                    state.categories = state.categories.filter(c => c.id !== catId);
+                    if (activeCategory === catId) activeCategory = "all";
+                    await deleteDocSafe(catsCol, catId);
+                    await recordLog("category", `ลบหมวดหมู่ "${cat.name}"`);
+                    renderAll(); renderAdminCategoriesList();
+                    showToast("ลบหมวดหมู่เรียบร้อยแล้ว ✓", "success");
+                });
+            }
+        };
+
+        window.closeMoveCatModal = () => { document.getElementById("move-cat-modal").classList.add("hidden"); pendingDeleteCatId = null; };
+        window.confirmMoveAndDeleteCategory = async () => {
+            const targetId = document.getElementById("move-cat-target").value;
+            if (!pendingDeleteCatId || !targetId) return;
+            const oldCat = state.categories.find(c => c.id === pendingDeleteCatId);
+            const movedLinks = state.links.filter(l => l.categoryId === pendingDeleteCatId);
+            for (const l of movedLinks) {
+                l.categoryId = targetId;
+                await writeDocSafe(linksCol, l.id, l);
+            }
+            state.categories = state.categories.filter(c => c.id !== pendingDeleteCatId);
+            await deleteDocSafe(catsCol, pendingDeleteCatId);
+            if (activeCategory === pendingDeleteCatId) activeCategory = "all";
+            await recordLog("category", `ลบหมวด "${oldCat?.name}" และย้ายลิงก์ไปยัง "${getCategoryName(targetId)}"`);
+            closeMoveCatModal();
+            renderAll(); renderAdminCategoriesList();
+            showToast("ย้ายลิงก์และลบหมวดหมู่เรียบร้อยแล้ว ✓", "success");
+        };
+
+        // ==================== TAB 3: USERS MANAGEMENT ====================
+        function renderAdminUsersList() {
+            const list = document.getElementById("admin-users-list");
+            const sa = state.users.find(u => u.id === "super-admin" || u.isSuperAdmin);
+            const saLastLogin = sa?.lastLoginAt ? formatThaiDateTime(sa.lastLoginAt) : "ยังไม่เคยบันทึก";
+
+            let html = `
+                <div class="bg-gradient-to-r from-brand-navy to-[#1A3E63] text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-sky-300">${svg('shield-check', 'w-6 h-6')}</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-base">${escapeHtml(sa?.displayName || 'ผู้ดูแลระบบหลัก')}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 font-semibold">Super Admin</span>
+                            </div>
+                            <p class="text-xs text-blue-200 mt-0.5 font-mono">@${escapeHtml(sa?.username || 'admin')} • เข้าสู่ระบบล่าสุด: ${saLastLogin}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-blue-100 bg-white/10 px-3 py-1.5 rounded-xl shrink-0">
+                        ${svg('lock', 'w-3.5 h-3.5')} ล็อกบัญชีหลัก (ลบ/ระงับไม่ได้)
+                    </div>
+                </div>
+            `;
+
+            const helpers = state.users.filter(u => u.id !== "super-admin" && !u.isSuperAdmin);
+            if (helpers.length === 0) {
+                html += `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-10 text-center">
+                        <div class="w-14 h-14 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-3">${svg('users', 'w-7 h-7')}</div>
+                        <h4 class="font-bold text-slate-700">ยังไม่มีผู้ช่วยผู้ดูแล</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-4">คุณสามารถสร้างบัญชีให้หัวหน้ากะหรือทีมช่างช่วยจัดการลิงก์ตามหมวดหมู่ที่รับผิดชอบได้</p>
+                        <button onclick="openUserForm()" class="inline-flex items-center gap-1.5 bg-brand-blue hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">${svg('plus', 'w-4 h-4')} เพิ่มผู้ช่วยคนแรก</button>
+                    </div>
+                `;
+            } else {
+                html += helpers.map(u => {
+                    const isSuspended = u.status === "suspended";
+                    const p = u.permissions || {};
+                    const permBadges = [
+                        p.manageLinks ? "ลิงก์" : null,
+                        p.manageCategories ? "หมวดหมู่" : null,
+                        p.manageSettings ? "ตั้งค่า/Backup" : null,
+                        p.manageUsers ? "จัดการผู้ใช้" : null,
+                        p.viewLogs ? "ดู Log" : null
+                    ].filter(Boolean).map(lbl => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-blue-50 text-brand-blue border border-blue-100 font-medium">${lbl}</span>`).join("");
+
+                    const scopeText = (!u.categoryScope || u.categoryScope.mode === "all")
+                        ? "ทุกหมวดหมู่"
+                        : ((u.categoryScope.ids || []).map(getCategoryName).join(", ") || "ยังไม่ระบุ");
+
+                    return `
+                        <div class="bg-white rounded-2xl p-4 border ${isSuspended ? 'border-red-200 bg-red-50/20' : 'border-slate-200'} shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-brand-navy text-sm sm:text-base">${escapeHtml(u.displayName)}</span>
+                                    <span class="text-xs font-mono text-slate-500">@${escapeHtml(u.username)}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${getRoleLabel(u.role)}</span>
+                                    ${isSuspended
+                                        ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">ระงับใช้งาน</span>`
+                                        : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ใช้งานปกติ</span>`
+                                    }
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">${permBadges || '<span class="text-xs text-slate-400">ไม่มีสิทธิ์</span>'}</div>
+                                <div class="text-xs text-slate-500">ขอบเขต: <span class="font-medium text-slate-700">${escapeHtml(scopeText)}</span> • ล็อกอินล่าสุด: ${u.lastLoginAt ? formatThaiDateTime(u.lastLoginAt) : 'ยังไม่เคยเข้าสู่ระบบ'}</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0 border-t lg:border-none pt-3 lg:pt-0 border-slate-100">
+                                <button onclick="toggleUserStatus('${u.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isSuspended ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'}">${svg(isSuspended ? 'user-check' : 'user-x', 'w-4 h-4')} ${isSuspended ? 'เปิดใช้งาน' : 'ระงับ'}</button>
+                                <button onclick="editUser('${u.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-brand-blue hover:bg-blue-100 cursor-pointer">${svg('pencil', 'w-4 h-4')} แก้ไข</button>
+                                <button onclick="confirmDeleteUser('${u.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer">${svg('trash-2', 'w-4 h-4')} ลบ</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+            list.innerHTML = html;
+        }
+
+        function renderScopeCheckboxes(selectedIds = []) {
+            document.getElementById("scope-categories-box").innerHTML = state.categories.map(c => `
+                <label class="inline-flex items-center gap-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+                    <input type="checkbox" class="scope-cat-cb rounded text-brand-blue" value="${c.id}" ${selectedIds.includes(c.id) ? 'checked' : ''}>
+                    <span class="truncate">${escapeHtml(c.name)}</span>
+                </label>
+            `).join("");
+        }
+
+        window.toggleScopeCheckboxes = () => {
+            const mode = document.querySelector('input[name="cat-scope-mode"]:checked').value;
+            document.getElementById("scope-categories-box").classList.toggle("hidden", mode !== "specific");
+        };
+
+        window.applyRolePreset = () => {
+            const role = document.getElementById("form-user-role").value;
+            if (role === "editor") {
+                document.getElementById("perm-manageLinks").checked = true;
+                document.getElementById("perm-manageCategories").checked = true;
+                document.getElementById("perm-manageSettings").checked = false;
+                document.getElementById("perm-manageUsers").checked = false;
+                document.getElementById("perm-viewLogs").checked = false;
+            } else if (role === "coadmin") {
+                document.getElementById("perm-manageLinks").checked = true;
+                document.getElementById("perm-manageCategories").checked = true;
+                document.getElementById("perm-manageSettings").checked = true;
+                document.getElementById("perm-manageUsers").checked = false;
+                document.getElementById("perm-viewLogs").checked = true;
+            }
+        };
+
+        window.markRoleCustom = () => { document.getElementById("form-user-role").value = "custom"; };
+
+        window.openUserForm = (u = null) => {
+            const container = document.getElementById("user-form-container");
+            const passInput = document.getElementById("form-user-password");
+            const passHint = document.getElementById("form-user-pass-hint");
+            const passReq = document.getElementById("form-user-pass-req");
+
+            if (u) {
+                document.getElementById("user-form-title").textContent = `แก้ไขผู้ช่วย: @${u.username}`;
+                document.getElementById("form-user-id").value = u.id;
+                document.getElementById("form-user-display").value = u.displayName;
+                document.getElementById("form-user-username").value = u.username;
+                passInput.value = ""; passInput.required = false;
+                passHint.classList.remove("hidden"); passReq.classList.add("hidden");
+                document.getElementById("form-user-role").value = u.role || "custom";
+                document.getElementById("perm-manageLinks").checked = !!u.permissions?.manageLinks;
+                document.getElementById("perm-manageCategories").checked = !!u.permissions?.manageCategories;
+                document.getElementById("perm-manageSettings").checked = !!u.permissions?.manageSettings;
+                document.getElementById("perm-manageUsers").checked = !!u.permissions?.manageUsers;
+                document.getElementById("perm-viewLogs").checked = !!u.permissions?.viewLogs;
+                document.getElementById("form-user-status").value = u.status || "active";
+                const mode = u.categoryScope?.mode === "specific" ? "specific" : "all";
+                document.querySelector(`input[name="cat-scope-mode"][value="${mode}"]`).checked = true;
+                renderScopeCheckboxes(u.categoryScope?.ids || []);
+                toggleScopeCheckboxes();
+            } else {
+                document.getElementById("user-form-title").textContent = "เพิ่มผู้ช่วยผู้ดูแลใหม่";
+                document.getElementById("user-form").reset();
+                document.getElementById("form-user-id").value = "";
+                passInput.required = true; passHint.classList.add("hidden"); passReq.classList.remove("hidden");
+                document.getElementById("form-user-role").value = "editor";
+                applyRolePreset();
+                document.querySelector('input[name="cat-scope-mode"][value="all"]').checked = true;
+                renderScopeCheckboxes([]);
+                toggleScopeCheckboxes();
+            }
+            container.classList.remove("hidden");
+            container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        window.closeUserForm = () => document.getElementById("user-form-container").classList.add("hidden");
+
+        window.saveUserForm = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("form-user-id").value;
+            const displayName = document.getElementById("form-user-display").value.trim();
+            const username = document.getElementById("form-user-username").value.trim().toLowerCase();
+            const password = document.getElementById("form-user-password").value;
+            const role = document.getElementById("form-user-role").value;
+            const status = document.getElementById("form-user-status").value;
+
+            if (username === "admin") return showToast("ไม่สามารถใช้ชื่อผู้ใช้ 'admin' ซ้ำกับผู้ดูแลระบบหลักได้", "error");
+            if (!/^[a-z0-9._-]+$/i.test(username)) return showToast("Username ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข . _ -", "error");
+
+            const dup = state.users.find(u => u.username.toLowerCase() === username && u.id !== id);
+            if (dup) return showToast("Username นี้มีอยู่ในระบบแล้ว", "error");
+
+            const permissions = {
+                manageLinks: document.getElementById("perm-manageLinks").checked,
+                manageCategories: document.getElementById("perm-manageCategories").checked,
+                manageSettings: document.getElementById("perm-manageSettings").checked,
+                manageUsers: document.getElementById("perm-manageUsers").checked,
+                viewLogs: document.getElementById("perm-viewLogs").checked
+            };
+
+            const scopeMode = document.querySelector('input[name="cat-scope-mode"]:checked').value;
+            const scopeIds = scopeMode === "specific" ? Array.from(document.querySelectorAll(".scope-cat-cb:checked")).map(cb => cb.value) : [];
+
+            let obj;
+            if (id) {
+                const idx = state.users.findIndex(u => u.id === id);
+                if (idx === -1) return;
+                obj = { ...state.users[idx], displayName, username, role, permissions, categoryScope: { mode: scopeMode, ids: scopeIds }, status, updatedAt: new Date().toISOString() };
+                if (password.length > 0) {
+                    if (password.length < 4) return showToast("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error");
+                    obj.passwordHash = await hashPassword(password);
+                }
+                state.users[idx] = obj;
+            } else {
+                if (password.length < 4) return showToast("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error");
+                obj = {
+                    id: "u-" + Date.now(), displayName, username,
+                    passwordHash: await hashPassword(password),
+                    role, isSuperAdmin: false, permissions,
+                    categoryScope: { mode: scopeMode, ids: scopeIds },
+                    status, lastLoginAt: null, updatedAt: new Date().toISOString()
+                };
+                state.users.push(obj);
+            }
+            const res = await writeDocSafe(usersCol, obj.id, obj);
+            await recordLog("user", `${id ? 'แก้ไข' : 'สร้าง'}บัญชีผู้ช่วย @${username}`);
+            closeUserForm(); renderAdminUsersList();
+            showToast(res.synced ? "บันทึกผู้ใช้งานลง Cloud แล้ว ✓" : "บันทึกผู้ใช้งานในเครื่องแล้ว ✓", res.synced ? "success" : "info");
+        };
+
+        window.editUser = (id) => { const u = state.users.find(x => x.id === id); if (u) openUserForm(u); };
+        window.toggleUserStatus = async (id) => {
+            const u = state.users.find(x => x.id === id);
+            if (!u || u.id === "super-admin") return;
+            u.status = u.status === "suspended" ? "active" : "suspended";
+            u.updatedAt = new Date().toISOString();
+            await writeDocSafe(usersCol, u.id, u);
+            await recordLog("user", `${u.status === 'suspended' ? 'ระงับ' : 'เปิดใช้งาน'}บัญชี @${u.username}`);
+            renderAdminUsersList();
+            showToast(u.status === "suspended" ? "ระงับบัญชีแล้ว" : "เปิดใช้งานบัญชีแล้ว", "info");
+        };
+        window.confirmDeleteUser = (id) => {
+            const u = state.users.find(x => x.id === id);
+            if (!u || u.id === "super-admin") return;
+            openConfirmModal("ยืนยันการลบผู้ช่วย", `ต้องการลบบัญชี "${u.displayName}" (@${u.username}) ใช่หรือไม่?`, async () => {
+                state.users = state.users.filter(x => x.id !== id);
+                await deleteDocSafe(usersCol, id);
+                await recordLog("user", `ลบบัญชีผู้ช่วย @${u.username}`);
+                renderAdminUsersList();
+                showToast("ลบบัญชีผู้ช่วยเรียบร้อยแล้ว ✓", "success");
+            });
+        };
+
+        // ==================== TAB 4: ACTIVITY LOG ====================
+        function renderLogsList() {
+            const logs = state.logs || [];
+            const userSel = document.getElementById("log-filter-user");
+            const prevUser = userSel.value || "all";
+            const uniqueUsers = [...new Set(logs.map(l => l.username))];
+            userSel.innerHTML = `<option value="all">ผู้ใช้งานทั้งหมด</option>` + uniqueUsers.map(u => `<option value="${escapeHtml(u)}">@${escapeHtml(u)}</option>`).join("");
+            userSel.value = uniqueUsers.includes(prevUser) ? prevUser : "all";
+
+            const actionFilter = document.getElementById("log-filter-action").value;
+            let filtered = logs;
+            if (userSel.value !== "all") filtered = filtered.filter(l => l.username === userSel.value);
+            if (actionFilter !== "all") filtered = filtered.filter(l => l.actionType === actionFilter);
+
+            const list = document.getElementById("admin-logs-list");
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">ยังไม่มีประวัติการทำงานตามตัวกรองนี้</div>`;
+                return;
+            }
+            const badgeMap = {
+                link: { lbl: "ลิงก์", cls: "bg-blue-50 text-brand-blue" },
+                category: { lbl: "หมวดหมู่", cls: "bg-indigo-50 text-indigo-700" },
+                user: { lbl: "ผู้ใช้งาน", cls: "bg-purple-50 text-purple-700" },
+                settings: { lbl: "ตั้งค่า", cls: "bg-amber-50 text-amber-700" },
+                backup: { lbl: "สำรอง/นำเข้า", cls: "bg-emerald-50 text-emerald-700" },
+                auth: { lbl: "เข้า/ออกระบบ", cls: "bg-slate-100 text-slate-600" }
+            };
+            list.innerHTML = filtered.map(l => {
+                const b = badgeMap[l.actionType] || badgeMap.auth;
+                return `
+                    <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${b.cls}">${b.lbl}</span>
+                            <div class="min-w-0">
+                                <p class="text-slate-800 font-medium">${escapeHtml(l.detail)}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">โดย <span class="font-semibold">@${escapeHtml(l.username)}</span> (${escapeHtml(l.roleLabel || '')})</p>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-mono shrink-0">${formatThaiDateTime(l.timestamp)}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+        window.renderLogsList = renderLogsList;
+
+        window.confirmClearLogs = () => {
+            if (!currentUser?.isSuperAdmin) return;
+            openConfirmModal("ล้างประวัติการทำงาน", "ต้องการล้างประวัติ Log ทั้งหมดใช่หรือไม่?", async () => {
+                const oldLogs = [...state.logs];
+                state.logs = [];
+                saveLocalState();
+                if (cloudReady && auth?.currentUser) {
+                    for (const l of oldLogs) { try { await deleteDoc(doc(logsCol(), l.id)); } catch (e) {} }
+                }
+                renderLogsList();
+                showToast("ล้างประวัติการทำงานเรียบร้อยแล้ว ✓", "success");
+            });
+        };
+
+        // ==================== TAB 5: SETTINGS, PASSWORD, BACKUP & RESET ====================
+        window.saveSiteSettings = async (e) => {
+            e.preventDefault();
+            state.settings = {
+                title: document.getElementById("setting-title").value.trim(),
+                subtitle: document.getElementById("setting-subtitle").value.trim(),
+                bannerEnabled: document.getElementById("setting-banner-enabled").checked,
+                announcement: document.getElementById("setting-announcement").value.trim(),
+                updatedAt: new Date().toISOString()
+            };
+            saveLocalState();
+            let synced = false;
+            if (cloudReady && auth?.currentUser) {
+                try {
+                    await setDoc(settingsRef(), state.settings);
+                    await setDoc(metaRef(), { initialized: true, updatedAt: state.settings.updatedAt, version: 3 }, { merge: true });
+                    synced = true;
+                    setSyncStatus("cloud");
+                } catch (err) {
+                    setSyncStatus("error", err?.message);
+                }
+            }
+            await recordLog("settings", "อัปเดตการตั้งค่าหน้าเว็บและแบนเนอร์ประกาศ");
+            renderAll();
+            showToast(synced ? "บันทึกการตั้งค่าลง Cloud แล้ว ✓" : "บันทึกการตั้งค่าในเครื่องแล้ว ✓", synced ? "success" : "info");
+        };
+
+        window.changeSuperAdminPassword = async (e) => {
+            e.preventDefault();
+            if (!currentUser?.isSuperAdmin) return;
+            const sa = state.users.find(u => u.id === "super-admin");
+            if (!sa) return;
+            const oldPass = document.getElementById("sa-old-pass").value;
+            const newPass = document.getElementById("sa-new-pass").value;
+            if (await hashPassword(oldPass) !== sa.passwordHash) return showToast("รหัสผ่านเดิมไม่ถูกต้อง", "error");
+            sa.passwordHash = await hashPassword(newPass);
+            sa.updatedAt = new Date().toISOString();
+            const res = await writeDocSafe(usersCol, sa.id, sa);
+            await recordLog("user", "เปลี่ยนรหัสผ่านผู้ดูแลระบบหลัก (admin)");
+            document.getElementById("sa-old-pass").value = "";
+            document.getElementById("sa-new-pass").value = "";
+            showToast(res.synced ? "เปลี่ยนรหัสผ่าน admin และซิงก์ Cloud แล้ว ✓" : "เปลี่ยนรหัสผ่าน admin ในเครื่องแล้ว ✓", "success");
+        };
+
+        window.exportDataJSON = () => {
+            const payload = {
+                version: 3,
+                exportedAt: new Date().toISOString(),
+                settings: state.settings,
+                categories: state.categories,
+                links: state.links,
+                users: state.users,
+                logs: state.logs
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = `electrical-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            recordLog("backup", "ส่งออกไฟล์สำรองข้อมูล JSON");
+            showToast("ส่งออกไฟล์สำรองข้อมูลเรียบร้อยแล้ว ✓", "success");
+        };
+
+        window.importDataJSON = (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (!Array.isArray(parsed.links) || !Array.isArray(parsed.categories) || !parsed.settings) {
+                        return showToast("โครงสร้างไฟล์ JSON ไม่ถูกต้อง", "error");
+                    }
+                    openConfirmModal("ยืนยันการนำเข้าข้อมูล", "ข้อมูลลิงก์และหมวดหมู่ปัจจุบันจะถูกแทนที่ด้วยข้อมูลจากไฟล์ ยืนยันหรือไม่?", async () => {
+                        state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+                        state.categories = parsed.categories;
+                        state.links = parsed.links;
+                        if (Array.isArray(parsed.users) && parsed.users.length) state.users = parsed.users;
+                        if (Array.isArray(parsed.logs)) state.logs = parsed.logs.slice(0, MAX_LOGS);
+                        ensureSuperAdminExists();
+                        saveLocalState();
+                        if (cloudReady && auth?.currentUser) {
+                            await pushAllStateToFirestore(true);
+                        }
+                        await recordLog("backup", "นำเข้าข้อมูลจากไฟล์ JSON");
+                        renderAll(); renderAdminViews();
+                        showToast("นำเข้าข้อมูลเรียบร้อยแล้ว ✓", "success");
+                    });
+                } catch (err) { showToast("ไม่สามารถอ่านไฟล์ JSON ได้", "error"); }
+            };
+            reader.readAsText(file); e.target.value = "";
+        };
+
+        window.confirmResetDefaultStep1 = () => {
+            if (!currentUser?.isSuperAdmin) return;
+            openConfirmModal("ขั้นตอนที่ 1/2: รีเซ็ตค่าเริ่มต้น", "คุณต้องการคืนค่าลิงก์และหมวดหมู่เป็นข้อมูลตัวอย่างเริ่มต้นใช่หรือไม่? (บัญชีผู้ช่วยจะยังอยู่)", () => {
+                setTimeout(() => {
+                    openConfirmModal("ขั้นตอนที่ 2/2: ยืนยันอีกครั้ง", "ข้อมูลลิงก์ที่เพิ่มเองทั้งหมดจะถูกแทนที่ด้วยข้อมูลตัวอย่าง ยืนยันการรีเซ็ตหรือไม่?", async () => {
+                        state.settings = { ...DEFAULT_SETTINGS };
+                        state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                        state.links = JSON.parse(JSON.stringify(DEFAULT_LINKS));
+                        activeCategory = "all";
+                        saveLocalState();
+                        if (cloudReady && auth?.currentUser) {
+                            await pushAllStateToFirestore(true);
+                        }
+                        await recordLog("backup", "รีเซ็ตข้อมูลลิงก์และหมวดหมู่เป็นค่าเริ่มต้น");
+                        renderAll(); renderAdminViews();
+                        showToast("รีเซ็ตข้อมูลเป็นค่าเริ่มต้นแล้ว ✓", "success");
+                    });
+                }, 150);
+            });
+        };
+
+        // ==================== UTILITIES ====================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById("confirm-modal").classList.remove("hidden");
+            document.getElementById("confirm-ok-btn").onclick = () => { const cb = confirmCallback; closeConfirmModal(); if (cb) cb(); };
+        }
+        window.closeConfirmModal = () => { document.getElementById("confirm-modal").classList.add("hidden"); confirmCallback = null; };
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const styles = {
+                success: "bg-brand-navy text-white border-emerald-500",
+                error: "bg-red-600 text-white border-red-400",
+                info: "bg-slate-800 text-white border-sky-400"
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `${svg(type === 'error' ? 'alert-triangle' : (type === 'info' ? 'info' : 'check-circle'), 'w-4 h-4 shrink-0')}<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
+            setTimeout(() => { toast.classList.add("opacity-0", "translate-y-2"); setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        function formatThaiDateTime(iso) {
+            try {
+                return new Date(iso).toLocaleString('th-TH', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return "-"; }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        if (document.readyState === "complete" || document.readyState === "interactive") {
+            initApp();
+        } else {
+            window.addEventListener("DOMContentLoaded", initApp);
+        }
+    </script>
+</body>
+</html>
