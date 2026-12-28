@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>วิเคราะห์การใช้พลังงานไฟฟ้ารายวัน (ทุกมิเตอร์) - 'TORAY'</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,700;0,900;1,900&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family: 'Sarabun', 'Prompt', sans-serif; background-color: #eef3fa; }
+        h1, h2, h3, .font-heading { font-family: 'Prompt', 'Sarabun', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2ebf6; }
+        ::-webkit-scrollbar-thumb { background: #9bb8e3; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-blue-100 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#0047AB] px-3.5 py-1.5 rounded-xl shadow-sm flex items-center justify-center shrink-0">
+                    <span class="text-white font-black italic tracking-widest text-lg" style="font-family: 'Inter', sans-serif;">'TORAY'</span>
+                </div>
+                <div class="h-7 w-[1px] bg-blue-100 hidden sm:block"></div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-[#003B8E] leading-tight">ระบบวิเคราะห์พลังงานไฟฟ้ารายวัน (ทุกมิเตอร์)</h1>
+                    <p class="text-xs text-slate-500">Standalone Daily Electrical Energy Analytics (All Meters)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openAdminModal()"
+                    class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>ตั้งค่า (Admin)</span>
+                </button>
+                <a href="meter_reading_webapp.html"
+                    class="bg-[#0047AB] hover:bg-[#003B8E] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span class="hidden sm:inline">ไปหน้าจดหน่วย</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- Title & Controls Bar -->
+        <div class="bg-white rounded-2xl border border-blue-100 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#003B8E] flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-[#0047AB]"></i>
+                    วิเคราะห์การใช้พลังงานไฟฟ้ารายวัน (ทุกมิเตอร์จากฐานข้อมูลจดหน่วย)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    ดึงข้อมูลพลังงานจากทุกมิเตอร์ในฐานข้อมูลจดหน่วย พร้อมตั้งค่าเปิด/ปิดมิเตอร์ผ่าน Admin (9921)
+                    <span id="dbSourceBadge" class="ml-2 inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0047AB]">กำลังโหลด...</span>
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="inline-flex bg-blue-50/80 p-1 rounded-xl border border-blue-100 text-xs font-semibold">
+                    <button type="button" onclick="setAnalyticsRange(7)" id="rangeBtn7" class="px-3 py-1.5 rounded-lg bg-[#0047AB] text-white shadow-xs transition-all cursor-pointer">7 วันล่าสุด</button>
+                    <button type="button" onclick="setAnalyticsRange(14)" id="rangeBtn14" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0047AB] transition-all cursor-pointer">14 วันล่าสุด</button>
+                    <button type="button" onclick="setAnalyticsRange(30)" id="rangeBtn30" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0047AB] transition-all cursor-pointer">30 วันล่าสุด</button>
+                </div>
+                <button type="button" onclick="exportAnalyticsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Export CSV</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="sm:col-span-2 lg:col-span-1 bg-gradient-to-br from-[#0047AB] to-[#003B8E] text-white rounded-2xl p-4 shadow-sm">
+                <p class="text-xs text-blue-100 font-medium">พลังงานรวมทั้งหมด</p>
+                <p class="text-2xl font-bold mt-1 font-heading"><span id="anKpiTotal">0</span></p>
+                <p class="text-[11px] text-blue-200">รวมทุกมิเตอร์ที่เปิดแสดงผล</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p id="anKpiLabel1" class="text-xs text-slate-500 font-medium">เฉลี่ย/วัน มิเตอร์ 1</p>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#0047AB]"></span>
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-[#003B8E] mt-1 font-heading"><span id="anKpiAvg1">0</span></p>
+                <p class="text-[11px] text-slate-400">หน่วย / วัน</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p id="anKpiLabel2" class="text-xs text-slate-500 font-medium">เฉลี่ย/วัน มิเตอร์ 2</p>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#0ea5e9]"></span>
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-sky-600 mt-1 font-heading"><span id="anKpiAvg2">0</span></p>
+                <p class="text-[11px] text-slate-400">หน่วย / วัน</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p id="anKpiLabel3" class="text-xs text-slate-500 font-medium">เฉลี่ย/วัน มิเตอร์ 3</p>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#6366f1]"></span>
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-indigo-600 mt-1 font-heading"><span id="anKpiAvg3">0</span></p>
+                <p class="text-[11px] text-slate-400">หน่วย / วัน</p>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-1 bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm">
+                <p class="text-xs text-amber-800 font-medium"><i class="fa-solid fa-fire text-amber-500 mr-1"></i>วันที่ใช้ไฟสูงสุด</p>
+                <p id="anKpiPeakDay" class="text-lg font-bold text-amber-900 mt-1 font-heading">-</p>
+                <p class="text-[11px] text-amber-700"><span id="anKpiPeakVal">0</span> หน่วย</p>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Main Daily Chart (8 cols) -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-blue-100 shadow-sm p-4 sm:p-5 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div id="meterFilterBar" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold"></div>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                        <button type="button" onclick="setChartType('line')" id="chartTypeLine" class="px-2.5 py-1 rounded-lg bg-white text-[#0047AB] shadow-xs transition-all cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-chart-line"></i> เส้น
+                        </button>
+                        <button type="button" onclick="setChartType('bar')" id="chartTypeBar" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0047AB] transition-all cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-chart-bar"></i> แท่งกลุ่ม
+                        </button>
+                        <button type="button" onclick="setChartType('stacked')" id="chartTypeStacked" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0047AB] transition-all cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-layer-group"></i> แท่งซ้อน
+                        </button>
+                    </div>
+                </div>
+                <div class="relative w-full h-[300px] sm:h-[340px]">
+                    <canvas id="dailyMdbChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Doughnut Share Chart (4 cols) -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-blue-100 shadow-sm p-4 sm:p-5 flex flex-col">
+                <h3 class="text-sm sm:text-base font-bold text-[#003B8E] mb-1">สัดส่วนการใช้พลังงาน (Share)</h3>
+                <p class="text-xs text-slate-500 mb-3">เปรียบเทียบสัดส่วนรวมของทุกมิเตอร์ที่เปิดแสดงผล</p>
+                <div class="relative w-full h-[240px] flex-1 flex items-center justify-center">
+                    <canvas id="shareDoughnutChart"></canvas>
+                </div>
+                <div id="shareLegendStats" class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-blue-50 text-center text-xs"></div>
+            </div>
+        </div>
+
+        <!-- Daily Data Table -->
+        <div class="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-[#0047AB] to-[#003B8E] text-white flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-table"></i> ตารางรายละเอียดพลังงานไฟฟ้ารายวัน (Daily Data Table)
+                </h3>
+                <span id="tableCountBadge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">แสดง 0 วัน</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead id="analyticsTableHead"></thead>
+                    <tbody id="analyticsTableBody" class="divide-y divide-blue-50"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Admin (9921) Settings Modal -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-[#00265E]/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-blue-100">
+            <div class="bg-gradient-to-r from-[#0047AB] to-[#003B8E] px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h3 class="font-bold text-base">ตั้งค่าการแสดงผลมิเตอร์ (Admin 9921)</h3>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="text-white/80 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Passcode -->
+            <form id="adminPinForm" onsubmit="verifyAdminPin(event)" class="p-5 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-600">กรุณากรอกรหัส Admin เพื่อเปิด/ปิดมิเตอร์ที่จะนำมาแสดงผลบนหน้ากราฟ</p>
+                <input type="password" id="adminPinInput" maxlength="10" placeholder="กรอกรหัส Admin (9921)"
+                    class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl text-center text-lg font-bold tracking-widest text-[#003B8E] focus:outline-none focus:border-[#0047AB]">
+                <p id="adminPinError" class="hidden text-xs font-bold text-red-600 text-center">รหัส Admin ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+                <button type="submit" class="w-full bg-[#0047AB] hover:bg-[#003B8E] text-white font-bold py-3 rounded-xl cursor-pointer">
+                    ยืนยันรหัสผ่าน
+                </button>
+            </form>
+
+            <!-- Step 2: Meter Toggles -->
+            <div id="adminPanel" class="hidden p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <input type="text" id="adminMeterSearch" oninput="renderAdminMeterList()" placeholder="ค้นหารหัสหรือชื่อมิเตอร์..."
+                        class="flex-1 px-3 py-2 border border-blue-200 rounded-xl text-xs focus:outline-none focus:border-[#0047AB]">
+                    <button type="button" onclick="setAllAdminMeters(true)" class="text-xs bg-blue-50 hover:bg-blue-100 text-[#0047AB] font-bold px-2.5 py-2 rounded-lg cursor-pointer">เปิดทั้งหมด</button>
+                    <button type="button" onclick="setAllAdminMeters(false)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-2.5 py-2 rounded-lg cursor-pointer">ปิดทั้งหมด</button>
+                </div>
+                <div id="adminMeterList" class="max-h-72 overflow-y-auto divide-y divide-blue-50 border border-blue-100 rounded-xl"></div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold cursor-pointer">ปิด</button>
+                    <button type="button" onclick="saveAdminVisibility()" class="px-5 py-2 rounded-xl bg-[#0047AB] hover:bg-[#003B8E] text-white text-sm font-bold cursor-pointer">บันทึกการตั้งค่า</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] transform translate-y-20 opacity-0 transition-all duration-300 bg-[#003B8E] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-emerald-300"></i>
+        <span id="toastMsg">บันทึกเรียบร้อย</span>
+    </div>
+
+    <script>
+        const SHARED_DB_KEY = 'toray_energy_meter_backup_v3';
+        const VISIBILITY_KEY = 'toray_analytics_enabled_meters_v1';
+        const PALETTE = ['#0047AB', '#0ea5e9', '#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#ec4899', '#84cc16'];
+
+        let allMeters = [];
+        let enabledMap = {};
+        let dailyRows = [];
+        let analyticsRange = 7;
+        let currentChartType = 'line';
+        let dailyChartInstance = null;
+        let shareChartInstance = null;
+        let isAdminUnlocked = false;
+        let toastTimer = null;
+
+        function fmt(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        }
+
+        function formatDateTH(isoStr) {
+            if (!isoStr || isoStr === '-') return '-';
+            const p = isoStr.split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoStr;
+        }
+
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            el.className = isError
+                ? 'fixed bottom-5 right-5 z-[60] transform transition-all duration-300 bg-red-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium'
+                : 'fixed bottom-5 right-5 z-[60] transform transition-all duration-300 bg-[#003B8E] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium';
+            el.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        function loadDatabase() {
+            let loadedFromShared = false;
+            try {
+                const savedVis = localStorage.getItem(VISIBILITY_KEY);
+                if (savedVis) enabledMap = JSON.parse(savedVis) || {};
+            } catch (e) { enabledMap = {}; }
+
+            try {
+                const raw = localStorage.getItem(SHARED_DB_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.meters) && parsed.meters.length > 0) {
+                        allMeters = parsed.meters.filter(m => m.isActive !== false).map(m => ({
+                            id: m.id,
+                            name: m.name || m.id,
+                            unit: m.unit || 'kWh'
+                        }));
+                    }
+                    const logs = Array.isArray(parsed.historyLogs) ? parsed.historyLogs : [];
+                    if (logs.length > 0 && allMeters.length > 0) {
+                        const dateSet = [...new Set(logs.map(l => l.recordDate).filter(Boolean))].sort();
+                        dailyRows = dateSet.map(date => {
+                            const d = new Date(date + 'T00:00:00');
+                            const dow = d.getDay();
+                            const row = {
+                                date,
+                                dayName: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][dow] || '',
+                                isWeekend: dow === 0 || dow === 6,
+                                values: {}
+                            };
+                            allMeters.forEach(m => {
+                                const log = logs.find(l => l.meterId === m.id && l.recordDate === date);
+                                row.values[m.id] = log ? Number(log.net) || 0 : 0;
+                            });
+                            return row;
+                        });
+                        loadedFromShared = true;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error loading shared DB:', e);
+            }
+
+            if (!loadedFromShared) {
+                if (allMeters.length === 0) {
+                    allMeters = [
+                        { id: 'MDB1', name: 'ตู้ MDB1 อาคารผลิต A', unit: 'kWh' },
+                        { id: 'MDB2', name: 'ตู้ MDB2 อาคารผลิต B', unit: 'kWh' },
+                        { id: 'MDB3', name: 'ตู้ MDB3 อาคาร Utility', unit: 'kWh' }
+                    ];
+                }
+                const today = new Date();
+                dailyRows = [];
+                for (let i = 29; i >= 0; i--) {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() - i);
+                    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    const dow = d.getDay();
+                    const isWeekend = dow === 0 || dow === 6;
+                    const factor = isWeekend ? 0.6 : 1.0;
+                    const values = {};
+                    allMeters.forEach((m, idx) => {
+                        const base = 900 + ((idx % 4) * 450);
+                        values[m.id] = Math.round((base * factor + (Math.random() - 0.5) * 200) * 10) / 10;
+                    });
+                    dailyRows.push({
+                        date: iso,
+                        dayName: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][dow],
+                        isWeekend,
+                        values
+                    });
+                }
+            }
+
+            allMeters.forEach(m => {
+                if (enabledMap[m.id] === undefined) enabledMap[m.id] = true;
+            });
+
+            const badge = document.getElementById('dbSourceBadge');
+            if (badge) {
+                badge.textContent = loadedFromShared
+                    ? `เชื่อมฐานข้อมูลจดหน่วยแล้ว (${allMeters.length} มิเตอร์)`
+                    : `ข้อมูลตัวอย่างจำลอง (${allMeters.length} มิเตอร์)`;
+                badge.className = loadedFromShared
+                    ? 'ml-2 inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'ml-2 inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+        }
+
+        function getActiveMeters() {
+            return allMeters.filter(m => enabledMap[m.id] !== false);
+        }
+
+        function setAnalyticsRange(days) {
+            analyticsRange = days;
+            [7, 14, 30].forEach(d => {
+                const btn = document.getElementById(`rangeBtn${d}`);
+                if (!btn) return;
+                btn.className = d === days
+                    ? 'px-3 py-1.5 rounded-lg bg-[#0047AB] text-white shadow-xs transition-all cursor-pointer'
+                    : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0047AB] transition-all cursor-pointer';
+            });
+            renderAnalytics();
+        }
+
+        function setChartType(type) {
+            currentChartType = type;
+            const map = { line: 'chartTypeLine', bar: 'chartTypeBar', stacked: 'chartTypeStacked' };
+            Object.entries(map).forEach(([k, id]) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.className = k === type
+                    ? 'px-2.5 py-1 rounded-lg bg-white text-[#0047AB] shadow-xs transition-all cursor-pointer flex items-center gap-1'
+                    : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0047AB] transition-all cursor-pointer flex items-center gap-1';
+            });
+            renderAnalytics();
+        }
+
+        function toggleSeriesQuick(meterId) {
+            const active = getActiveMeters();
+            if (enabledMap[meterId] !== false && active.length <= 1) {
+                showToast('ต้องเปิดแสดงผลอย่างน้อย 1 มิเตอร์', true);
+                return;
+            }
+            enabledMap[meterId] = enabledMap[meterId] === false;
+            localStorage.setItem(VISIBILITY_KEY, JSON.stringify(enabledMap));
+            renderAnalytics();
+        }
+
+        function syncSeriesFilterButtons() {
+            const bar = document.getElementById('meterFilterBar');
+            if (!bar) return;
+            const previewList = allMeters.slice(0, 8);
+            bar.innerHTML = `<span class="text-slate-500 mr-1">มิเตอร์:</span>` + previewList.map((m, idx) => {
+                const on = enabledMap[m.id] !== false;
+                const color = PALETTE[idx % PALETTE.length];
+                return `<button type="button" onclick="toggleSeriesQuick('${m.id}')"
+                    style="${on ? `background:${color};color:#fff;` : ''}"
+                    class="px-2.5 py-1 rounded-lg transition-all cursor-pointer ${on ? '' : 'bg-slate-200 text-slate-400 line-through'}">${m.id}</button>`;
+            }).join('') + (allMeters.length > 8 ? `<button type="button" onclick="openAdminModal()" class="px-2 py-1 text-[#0047AB] underline text-[11px] cursor-pointer">+${allMeters.length - 8} อื่นๆ</button>` : '');
+        }
+
+        function renderAnalytics() {
+            syncSeriesFilterButtons();
+            const activeMeters = getActiveMeters();
+            const slice = dailyRows.slice(-analyticsRange);
+            const labels = slice.map(r => `${r.date.slice(8, 10)}/${r.date.slice(5, 7)} (${r.dayName})`);
+
+            const meterTotals = {};
+            activeMeters.forEach(m => meterTotals[m.id] = 0);
+            let grandTotal = 0;
+            let peakDay = slice[0] || { date: '-' };
+            let peakVal = -1;
+
+            slice.forEach(r => {
+                let rowSum = 0;
+                activeMeters.forEach(m => {
+                    const v = Number(r.values[m.id] || 0);
+                    meterTotals[m.id] += v;
+                    rowSum += v;
+                });
+                grandTotal += rowSum;
+                if (rowSum > peakVal) {
+                    peakVal = rowSum;
+                    peakDay = r;
+                }
+            });
+
+            const count = slice.length || 1;
+            document.getElementById('anKpiTotal').textContent = fmt(grandTotal);
+            [0, 1, 2].forEach(i => {
+                const labelEl = document.getElementById(`anKpiLabel${i + 1}`);
+                const el = document.getElementById(`anKpiAvg${i + 1}`);
+                const m = activeMeters[i];
+                if (labelEl) labelEl.textContent = m ? `เฉลี่ย/วัน ${m.id}` : `เฉลี่ย/วัน มิเตอร์ ${i + 1}`;
+                if (el) el.textContent = m ? fmt(meterTotals[m.id] / count) : '0.0';
+            });
+            document.getElementById('anKpiPeakDay').textContent = formatDateTH(peakDay.date);
+            document.getElementById('anKpiPeakVal').textContent = fmt(peakVal > 0 ? peakVal : 0);
+
+            // Main Chart
+            const isStacked = currentChartType === 'stacked';
+            const chartJsType = currentChartType === 'line' ? 'line' : 'bar';
+            const datasets = activeMeters.map((m, idx) => {
+                const color = PALETTE[idx % PALETTE.length];
+                return {
+                    label: `${m.id} (${m.unit})`,
+                    data: slice.map(r => Number(r.values[m.id] || 0)),
+                    borderColor: color,
+                    backgroundColor: chartJsType === 'line' ? color + '22' : color,
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: chartJsType === 'line' && activeMeters.length <= 4,
+                    borderRadius: chartJsType === 'bar' ? 4 : 0
+                };
+            });
+
+            const ctxMain = document.getElementById('dailyMdbChart').getContext('2d');
+            if (dailyChartInstance) dailyChartInstance.destroy();
+            dailyChartInstance = new Chart(ctxMain, {
+                type: chartJsType,
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: '600', size: 11 } } } },
+                    scales: {
+                        x: { stacked: isStacked, grid: { display: false }, ticks: { font: { family: 'Sarabun', size: 11 } } },
+                        y: { stacked: isStacked, beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 11 } } }
+                    }
+                }
+            });
+
+            // Doughnut Chart
+            const topShare = activeMeters.slice(0, 6);
+            const ctxShare = document.getElementById('shareDoughnutChart').getContext('2d');
+            if (shareChartInstance) shareChartInstance.destroy();
+            shareChartInstance = new Chart(ctxShare, {
+                type: 'doughnut',
+                data: {
+                    labels: topShare.map(m => m.id),
+                    datasets: [{
+                        data: topShare.map(m => meterTotals[m.id] || 0),
+                        backgroundColor: topShare.map((_, i) => PALETTE[i % PALETTE.length]),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 11 } } } }
+                }
+            });
+
+            document.getElementById('shareLegendStats').innerHTML = topShare.slice(0, 3).map((m, i) => {
+                const pct = grandTotal > 0 ? ((meterTotals[m.id] / grandTotal) * 100).toFixed(1) : '0.0';
+                return `<div><span class="block font-bold" style="color:${PALETTE[i % PALETTE.length]}">${m.id}</span><span class="text-slate-600">${pct}%</span></div>`;
+            }).join('');
+
+            // Data Table
+            document.getElementById('tableCountBadge').textContent = `แสดง ${slice.length} วัน`;
+            const thead = document.getElementById('analyticsTableHead');
+            const tbody = document.getElementById('analyticsTableBody');
+            thead.innerHTML = `<tr class="bg-blue-50/80 text-[#003B8E] text-xs uppercase border-b border-blue-100">
+                <th class="py-3 px-4 font-bold whitespace-nowrap">วันที่</th>
+                ${activeMeters.map(m => `<th class="py-3 px-3 font-bold text-right whitespace-nowrap">${m.id}</th>`).join('')}
+                <th class="py-3 px-4 font-bold text-right whitespace-nowrap">รวมทั้งหมด</th>
+            </tr>`;
+            tbody.innerHTML = [...slice].reverse().map(r => {
+                const total = activeMeters.reduce((s, m) => s + Number(r.values[m.id] || 0), 0);
+                return `<tr class="hover:bg-blue-50/40">
+                    <td class="py-2.5 px-4 font-semibold text-slate-700 whitespace-nowrap">${formatDateTH(r.date)} <span class="text-xs text-slate-400">(${r.dayName})</span></td>
+                    ${activeMeters.map(m => `<td class="py-2.5 px-3 text-right text-slate-700">${fmt(r.values[m.id] || 0)}</td>`).join('')}
+                    <td class="py-2.5 px-4 text-right font-bold text-[#003B8E]">${fmt(total)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function exportAnalyticsCSV() {
+            const activeMeters = getActiveMeters();
+            const slice = dailyRows.slice(-analyticsRange);
+            const headers = ['วันที่', 'วัน', ...activeMeters.map(m => `${m.id} (${m.unit})`), 'รวมทั้งหมด'];
+            const rows = slice.map(r => {
+                const vals = activeMeters.map(m => Number(r.values[m.id] || 0));
+                const sum = vals.reduce((a, b) => a + b, 0);
+                return [formatDateTH(r.date), r.dayName, ...vals.map(v => v.toFixed(1)), sum.toFixed(1)].join(',');
+            });
+            const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TORAY_All_Meters_Daily_${analyticsRange}Days.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`ส่งออก CSV (${analyticsRange} วัน) เรียบร้อยแล้ว`);
+        }
+
+        // Admin Modal Logic
+        function openAdminModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            if (isAdminUnlocked) {
+                document.getElementById('adminPinForm').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                renderAdminMeterList();
+            } else {
+                document.getElementById('adminPinForm').classList.remove('hidden');
+                document.getElementById('adminPanel').classList.add('hidden');
+                document.getElementById('adminPinError').classList.add('hidden');
+                document.getElementById('adminPinInput').value = '';
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === '9921') {
+                isAdminUnlocked = true;
+                document.getElementById('adminPinForm').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                renderAdminMeterList();
+            } else {
+                document.getElementById('adminPinError').classList.remove('hidden');
+            }
+        }
+
+        function renderAdminMeterList() {
+            const q = (document.getElementById('adminMeterSearch')?.value || '').toLowerCase().trim();
+            const container = document.getElementById('adminMeterList');
+            const list = allMeters.filter(m => m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q));
+            container.innerHTML = list.map(m => {
+                const checked = enabledMap[m.id] !== false;
+                return `<label class="flex items-center justify-between px-3.5 py-2.5 hover:bg-blue-50/50 cursor-pointer text-xs sm:text-sm">
+                    <span class="truncate pr-2"><strong class="text-[#003B8E]">${m.id}</strong> — ${m.name}</span>
+                    <input type="checkbox" data-meter-id="${m.id}" ${checked ? 'checked' : ''} class="admin-meter-toggle w-4 h-4 accent-[#0047AB] shrink-0">
+                </label>`;
+            }).join('');
+        }
+
+        function setAllAdminMeters(state) {
+            document.querySelectorAll('.admin-meter-toggle').forEach(cb => cb.checked = state);
+        }
+
+        function saveAdminVisibility() {
+            const nextMap = { ...enabledMap };
+            document.querySelectorAll('.admin-meter-toggle').forEach(cb => {
+                nextMap[cb.dataset.meterId] = cb.checked;
+            });
+            const anyOn = allMeters.some(m => nextMap[m.id] !== false);
+            if (!anyOn) {
+                showToast('กรุณาเปิดแสดงผลอย่างน้อย 1 มิเตอร์', true);
+                return;
+            }
+            enabledMap = nextMap;
+            localStorage.setItem(VISIBILITY_KEY, JSON.stringify(enabledMap));
+            closeAdminModal();
+            renderAnalytics();
+            showToast('บันทึกการตั้งค่าการแสดงผลมิเตอร์เรียบร้อยแล้ว');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDatabase();
+            renderAnalytics();
+        });
+    </script>
+</body>
+</html>
